@@ -11,25 +11,27 @@
 <meta name="apple-mobile-web-app-title" content="Läufe">
 <title>Lauf-Dashboard</title>
 <style>
-:root{--bg:#0f1115;--card:#181b22;--line:#262b35;--tx:#e8eaf0;--mut:#8b93a5;--acc:#4cc2ff;--hr:#ff6b6b;--ok:#6bd68a;--alt:#b69cff}
+:root{--bg:#0f1115;--card:#181b22;--line:#262b35;--tx:#e8eaf0;--mut:#8b93a5;--acc:#4cc2ff;--hr:#ff6b6b;--ok:#6bd68a;--alt:#b69cff;--inp:#10131a;--pill:#2a2f3b;--mid:#ffc861}
+@media (prefers-color-scheme: light){:root{--bg:#f4f5f8;--card:#ffffff;--line:#e2e5ec;--tx:#14171c;--mut:#5b6475;--acc:#0a7fd0;--hr:#d93636;--ok:#1b8f4e;--alt:#6d4fe0;--inp:#f4f5f8;--pill:#e9ecf2;--mid:#e0a100}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 html,body{max-width:100%;overflow-x:hidden}
 .card,.kpi,.row>*{min-width:0}
 .card{overflow:hidden}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.wrap{max-width:760px;margin:0 auto;padding:14px}
-h1{font-size:20px;margin:6px 0 12px}h2{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
+body{margin:0;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:6px 0 12px;letter-spacing:-.01em}h2{font-size:12px;margin:0 0 10px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
-.kpi b{display:block;font-size:18px;white-space:nowrap}.kpi span{color:var(--mut);font-size:12px}
-input,button,select{font:inherit;color:var(--tx);background:#10131a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-button{background:var(--acc);color:#04111a;border:0;font-weight:600;cursor:pointer}
+.kpi b{display:block;font-size:19px;white-space:nowrap;letter-spacing:-.01em}.kpi span{color:var(--mut);font-size:12px}
+input,button,select{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+button{background:var(--acc);color:#04111a;border:0;font-weight:600;cursor:pointer;transition:opacity .15s}
+button:active,.run:active{opacity:.6}
 button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);width:auto;padding:6px 12px}
 label{display:block;margin:8px 0 4px;color:var(--mut);font-size:13px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.run{padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.run{padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
 .run:first-child{border-top:0}.run .t{font-weight:600}.run .m{color:var(--mut);font-size:13px}
 .err{color:var(--hr);margin-top:8px;min-height:1.2em}
 svg{width:100%;max-width:100%;height:auto;display:block}
@@ -39,7 +41,7 @@ svg{width:100%;max-width:100%;height:auto;display:block}
 .zset{display:flex;gap:10px;margin:10px 0 6px}.zset label{flex:1;margin:0}.zset input{margin-top:4px;width:100%;min-width:0;max-width:100%}
 input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.pill{display:inline-block;background:#2a2f3b;color:var(--mut);border-radius:999px;padding:2px 8px;font-size:11px;margin-left:6px}
+.pill{display:inline-block;text-transform:none;letter-spacing:0;background:var(--pill);color:var(--mut);border-radius:999px;padding:2px 8px;font-size:11px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -66,13 +68,13 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
   <div class="kpis" id="kpis"></div>
   <div class="card" style="margin-top:12px"><h2>Kilometer pro Woche (letzte 16 Wochen)</h2><div id="weeks"></div></div>
   <div class="card"><h2>Intensität pro Woche<span class="pill">vorläufig</span></h2>
-    <div class="leg"><span><i style="background:var(--ok)"></i>locker</span><span><i style="background:#ffc861"></i>mittel</span><span><i style="background:var(--hr)"></i>hart</span></div>
+    <div class="leg"><span><i style="background:var(--ok)"></i>locker</span><span><i style="background:var(--mid)"></i>mittel</span><span><i style="background:var(--hr)"></i>hart</span></div>
     <div id="zones"></div><div class="tag" id="zsum" style="margin-top:6px"></div>
     <div class="zset"><label>Locker bis (bpm)<input id="z1" type="number" inputmode="numeric" min="80" max="200"></label><label>Mittel bis (bpm)<input id="z2" type="number" inputmode="numeric" min="80" max="200"></label></div>
     <div class="tag">Strava-Zonen: Z2 bis 138, Z3 139–151, ab 152 hart. Gelten bis zum 30-min-Test im Jänner, danach hier anpassen. Zählt nur Zeit in Bewegung. Auf Trails liegt der Puls bei gleichem Gefühl oft höher.</div></div>
   <div class="card"><h2>Ziel: 5 km unter 22:30<span class="pill">Schätzung</span></h2>
     <div id="goalsum"></div><div id="goalchart"></div>
-    <div class="leg"><span><i style="background:var(--hr)"></i>hart (HF ≥ Grenze „hart")</span><span><i style="background:#ffc861"></i>mittel (HF 145 bis hart)</span></div>
+    <div class="leg"><span><i style="background:var(--hr)"></i>hart (HF ≥ Grenze „hart")</span><span><i style="background:var(--mid)"></i>mittel (HF 145 bis hart)</span></div>
     <div class="zset"><label>Zeitlauf am (geschätzt)<input id="gdate" type="date"></label></div>
     <div id="goalnote" class="tag"></div></div>
   <div class="card"><div class="row"><h2 style="margin:0">Alle Läufe</h2>
@@ -85,15 +87,16 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
   <div class="row"><button class="ghost" id="back">← Zurück</button><span class="tag" id="dsub"></span></div>
   <h1 id="dt" style="margin-top:10px"></h1>
   <div class="kpis" id="dk"></div>
-  <div class="card hidden" id="same" style="margin-top:12px"><h2>Gleiche Strecke<span class="pill" id="rname"></span></h2>
-    <div id="samelist"></div>
-    <div class="zset"><label>Strecke benennen<input id="rn" type="text" maxlength="60" placeholder="z. B. Hauptstrecke"></label><label style="flex:0 0 90px">&nbsp;<button id="rnb">Speichern</button></label></div>
-    <div class="tag">Erkannt über den Verlauf der Strecke (12 Punkte), Länge ±10 %, Abweichung im Schnitt unter 150 m. Der Name gilt für alle gleichen Läufe.</div></div>
-  <div class="card"><h2>Höhe (m)</h2><div id="c_alt"></div></div>
+  <div class="card" style="margin-top:12px"><h2>Höhe (m)</h2><div id="c_alt"></div></div>
   <div class="card"><h2>Herzfrequenz (bpm)</h2><div id="c_hr"></div></div>
   <div class="card"><h2>Pace (min/km, Stillstand ausgeblendet)</h2><div id="c_pace"></div></div>
   <div class="card"><h2>Streckenform</h2><div id="c_map"></div></div>
+  <div class="card hidden" id="same"><h2>Gleiche Strecke<span class="pill" id="rname"></span></h2>
+    <div id="samelist"></div>
+    <div class="zset"><label>Strecke benennen<input id="rn" type="text" maxlength="60" placeholder="z. B. Hauptstrecke"></label><label style="flex:0 0 90px">&nbsp;<button id="rnb">Speichern</button></label></div>
+    <div class="tag">Erkannt über den Verlauf der Strecke (12 Punkte), Länge ±10 %, Abweichung im Schnitt unter 150 m. Der Name gilt für alle gleichen Läufe.</div></div>
   <div class="tag" id="dnote"></div>
+  <div class="tag" style="margin-top:6px">„Flach-äquivalent": Pace nach Steigungskorrektur (Energiekosten-Polynom nach Minetti et al. 2002, Schätzung; Steigung aus 30-s-Höhenänderung, Stillstand ausgeblendet).</div>
 </div>
 
 </div>
@@ -150,7 +153,7 @@ async function start(){
     all=all.concat(data);if(data.length<1000)break;from+=1000;
   }
   RUNS=all;
-  (async()=>{for(let i=0;i<15;i++){const {data,error}=await sb.rpc('refresh_route_sigs');if(error||!data)break}})();
+  (async()=>{for(const f of['refresh_run_summaries','refresh_route_sigs']){for(let i=0;i<15;i++){const {data,error}=await sb.rpc(f);if(error||!data)break}}})();
   if(!RUNS.length){show('app');$('kpis').innerHTML='<div class="kpi" style="grid-column:1/-1"><b>Keine Läufe sichtbar</b><span>Falsches Konto oder noch keine Daten.</span></div>';return}
   renderApp();show('app');
 }
@@ -196,7 +199,7 @@ function renderGoal(){
   let g=`<line x1="0" x2="${W}" y1="${Y(TARGET)}" y2="${Y(TARGET)}" stroke="var(--acc)" stroke-dasharray="8 6"/><text x="${W-4}" y="${Y(TARGET)-6}" fill="var(--acc)" font-size="${FS}" text-anchor="end">22:30</text>`;
   for(const v of [1380,1500,1620]){if(v<=ymax)g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="4" y="${Y(v)-4}" fill="var(--mut)" font-size="${FS-4}">${mm(v)}</text>`}
   for(let m=0;m<12;m+=2){const d=new Date(2026,m,1);if(d<=t1)g+=`<text x="${X(d)}" y="${H+FS+4}" fill="var(--mut)" font-size="${FS-4}" text-anchor="middle">${String(m+1).padStart(2,'0')}/26</text>`}
-  g+=mid.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.sec)}" r="6" fill="#ffc861" opacity=".8"/>`).join('')+hard.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.sec)}" r="9" fill="var(--hr)"/>`).join('');
+  g+=mid.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.sec)}" r="6" fill="var(--mid)" opacity=".8"/>`).join('')+hard.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.sec)}" r="9" fill="var(--hr)"/>`).join('');
   $('goalchart').innerHTML=`<svg viewBox="0 0 ${W} ${H+FS+10}">${g}</svg>`;
   // Trend mittel (letzte 16 Wochen)
   const cut=new Date(Date.now()-112*86400000),m16=mid.filter(p=>p.t>=cut);let tr='';
@@ -213,7 +216,7 @@ async function renderZones(){
   const mx=Math.max(...rows.map(r=>r[1]+r[2]+r[3]),1)*1.12,W=700,H=190,bw=W/rows.length,FS=20;
   $('zones').innerHTML=`<svg viewBox="0 0 ${W} ${H+FS+10}">`+rows.map(([k,e,m,h],i)=>{
     const tot=e+m+h,x=i*bw+4,w=bw-8;let y=H;const seg=(v,c)=>{const hh=v/mx*H;y-=hh;return hh>0?`<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${hh.toFixed(1)}" fill="${c}"/>`:''};
-    return seg(e,'var(--ok)')+seg(m,'#ffc861')+seg(h,'var(--hr)')+(tot?`<text x="${x+w/2}" y="${(y-4).toFixed(1)}" fill="var(--mut)" font-size="${FS-4}" text-anchor="middle">${Math.round(tot/60)}</text>`:'')+`<text x="${x+w/2}" y="${H+FS}" fill="var(--mut)" font-size="${FS-6}" text-anchor="middle">${k.slice(8)}.${k.slice(5,7)}</text>`}).join('')+'</svg>';
+    return seg(e,'var(--ok)')+seg(m,'var(--mid)')+seg(h,'var(--hr)')+(tot?`<text x="${x+w/2}" y="${(y-4).toFixed(1)}" fill="var(--mut)" font-size="${FS-4}" text-anchor="middle">${Math.round(tot/60)}</text>`:'')+`<text x="${x+w/2}" y="${H+FS}" fill="var(--mut)" font-size="${FS-6}" text-anchor="middle">${k.slice(8)}.${k.slice(5,7)}</text>`}).join('')+'</svg>';
   const l4=rows.slice(-4).reduce((a,r)=>[a[0]+r[1],a[1]+r[2],a[2]+r[3]],[0,0,0]),t4=l4[0]+l4[1]+l4[2];
   $('zsum').textContent=t4?`Letzte 4 Wochen (Minuten in Bewegung): locker ${Math.round(l4[0]/t4*100)} %, mittel ${Math.round(l4[1]/t4*100)} %, hart ${Math.round(l4[2]/t4*100)} %.`:'Keine Pulsdaten.';
 }
@@ -232,29 +235,44 @@ function renderList(){
   if(rows.length>show.length)$('list').insertAdjacentHTML('beforeend',`<div class="m" style="padding-top:8px">${rows.length-show.length} weitere, Suche oder Filter eingrenzen.</div>`);
   for(const el of $('list').querySelectorAll('.run'))el.onclick=()=>openRun(el.dataset.id);
 }
+function renderKpis(r,sum){
+  const km=r.distance_m/1000,pace=r.duration_s/km,gap=sum&&sum.gap_s_km?sum.gap_s_km:null,eff=gap?pace-gap:null;
+  const T=[[fmtKm(r.distance_m)+' km','Distanz'],[fmtT(r.duration_s),'Zeit (Bewegung)'],[fmtPace(pace)+' /km','Ø Pace'],
+    [gap?fmtPace(gap)+' /km':'…','Ø Pace (flach)'],[eff!=null?(eff>=0?'−':'+')+fmtT(Math.abs(eff))+' /km':'…','Steigungs-Effekt'],[r.avg_hr?Math.round(r.avg_hr):'–','Ø HF'],
+    [r.max_hr?Math.round(r.max_hr):'–','Max HF'],[r.elevation_gain!=null?Math.round(r.elevation_gain)+' m':'–','Höhenmeter'],[r.elevation_gain!=null?(r.elevation_gain/km).toFixed(0)+' m/km':'–','Anstieg pro km']];
+  $('dk').innerHTML=T.map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+}
 async function openRun(id){
   const r=RUNS.find(x=>x.id===id);if(!r)return;
   show('detail');window.scrollTo(0,0);
   $('dt').textContent=r.title;$('dsub').textContent=loc(r.start_time);
-  $('dk').innerHTML=[[fmtKm(r.distance_m)+' km','Distanz'],[fmtT(r.duration_s),'Zeit'],[fmtPace(r.duration_s/(r.distance_m/1000))+' /km','Ø Pace (Bewegung)'],[r.avg_hr?Math.round(r.avg_hr):'–','Ø HF'],[r.max_hr?Math.round(r.max_hr):'–','Max HF'],[r.elevation_gain!=null?Math.round(r.elevation_gain)+' m':'–','Höhenmeter']].map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  renderKpis(r,null);
   for(const c of['c_alt','c_hr','c_pace','c_map'])$(c).innerHTML='<span class="tag">lädt …</span>';
   $('dnote').textContent='';
-  let S=[];
-  for(let a=0;a<(r.n_samples||0);a+=1000){
-    const {data,error}=await sb.from('run_samples').select('t,hr,lat,lon,alt,speed').eq('run_id',id).gte('t',a).lt('t',a+1000).order('t');
-    if(error){$('dnote').textContent='Fehler: '+error.message;break}
-    S=S.concat(data);
-  }
-  if(!S.length){for(const c of['c_alt','c_hr','c_pace','c_map'])$(c).innerHTML='<span class="tag">Keine Messpunkte.</span>';return}
+  let P=[],T=1,note='';
+  const {data:sm}=await sb.from('run_summary').select('moving_s,moving_m,gap_s_km,prof').eq('run_id',id).limit(1);
+  const sum=sm&&sm[0];
+  renderKpis(r,sum);
   loadSame(r);
-  const N=Math.min(S.length,500),step=S.length/N,P=[];
-  for(let i=0;i<N;i++){const lo=Math.floor(i*step),hi=Math.max(lo+1,Math.floor((i+1)*step)),seg=S.slice(lo,hi),avg=k=>{const v=seg.map(s=>s[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};P.push({t:seg[0].t,hr:avg('hr'),alt:avg('alt'),sp:avg('speed'),lat:avg('lat'),lon:avg('lon')})}
-  const T=S[S.length-1].t||1;
+  if(sum&&sum.prof&&sum.prof.t&&sum.prof.t.length>1){
+    const q=sum.prof;P=q.t.map((t,i)=>({t,hr:q.hr[i],alt:q.alt[i],sp:q.sp[i],lat:q.lat[i],lon:q.lon[i]}));T=q.t[q.t.length-1]||1;note='Zusammengefasste Daten ('+P.length+' Punkte, aus 1-Sekunden-Messung). Zeitachse = Laufzeit.';
+  }else{
+    let S=[];
+    for(let a=0;a<(r.n_samples||0);a+=1000){
+      const {data,error}=await sb.from('run_samples').select('t,hr,lat,lon,alt,speed').eq('run_id',id).gte('t',a).lt('t',a+1000).order('t');
+      if(error){$('dnote').textContent='Fehler: '+error.message;break}
+      S=S.concat(data);
+    }
+    if(!S.length){for(const c of['c_alt','c_hr','c_pace','c_map'])$(c).innerHTML='<span class="tag">Keine Messpunkte.</span>';return}
+    const N=Math.min(S.length,500),step=S.length/N;
+    for(let i=0;i<N;i++){const lo=Math.floor(i*step),hi=Math.max(lo+1,Math.floor((i+1)*step)),seg=S.slice(lo,hi),avg=k=>{const v=seg.map(s=>s[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};P.push({t:seg[0].t,hr:avg('hr'),alt:avg('alt'),sp:avg('speed'),lat:avg('lat'),lon:avg('lon')})}
+    T=S[S.length-1].t||1;note=S.length+' Messpunkte, dargestellt mit '+N+'. Zeitachse = Laufzeit.';
+  }
   $('c_alt').innerHTML=line(P,'alt','var(--alt)',T,v=>Math.round(v),true);
   $('c_hr').innerHTML=line(P,'hr','var(--hr)',T,v=>Math.round(v));
   $('c_pace').innerHTML=line(P.map(p=>({t:p.t,pace:p.sp&&p.sp>0.8?1000/p.sp:null})),'pace','var(--ok)',T,fmtPace,false,true);
   $('c_map').innerHTML=map(P);
-  $('dnote').textContent=S.length+' Messpunkte, dargestellt mit '+N+'. Zeitachse = Laufzeit.';
+  $('dnote').textContent=note;
 }
 async function loadSame(r){
   $('same').classList.add('hidden');$('rn').value='';$('rname').textContent='';
