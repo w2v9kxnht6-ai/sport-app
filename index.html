@@ -57,6 +57,11 @@ svg{width:100%;max-width:100%;height:auto;display:block}
     <div id="zones"></div><div class="tag" id="zsum" style="margin-top:6px"></div>
     <div class="zset"><label>Locker bis (bpm)<input id="z1" type="number" inputmode="numeric" min="80" max="200"></label><label>Mittel bis (bpm)<input id="z2" type="number" inputmode="numeric" min="80" max="200"></label></div>
     <div class="tag">Strava-Zonen: Z2 bis 138, Z3 139–151, ab 152 hart. Gelten bis zum 30-min-Test im Jänner, danach hier anpassen. Zählt nur Zeit in Bewegung. Auf Trails liegt der Puls bei gleichem Gefühl oft höher.</div></div>
+  <div class="card"><h2>Ziel: 5 km unter 22:30<span class="pill">Schätzung</span></h2>
+    <div id="goalsum"></div><div id="goalchart"></div>
+    <div class="leg"><span><i style="background:var(--hr)"></i>hart (HF ≥ Grenze „hart")</span><span><i style="background:#ffc861"></i>mittel (HF 145 bis hart)</span></div>
+    <div class="zset"><label>Zeitlauf am (geschätzt)<input id="gdate" type="date"></label></div>
+    <div id="goalnote" class="tag"></div></div>
   <div class="card"><div class="row"><h2 style="margin:0">Alle Läufe</h2>
     <select id="mon" style="width:auto"></select></div>
     <div id="list"></div></div>
@@ -133,13 +138,45 @@ function renderApp(){
   const weeks=[];for(let i=15;i>=0;i--){const d=new Date(last);d.setUTCDate(d.getUTCDate()-7*i);const k=d.toISOString().slice(0,10);weeks.push([k,wk[k]||0])}
   const cur=weeks[weeks.length-1][1],prev=weeks[weeks.length-2][1];
   $('kpis').innerHTML=[[cur.toFixed(1)+' km','Diese Woche'],[prev.toFixed(1)+' km','Vorwoche'],[RUNS.length,'Läufe 2026']].map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
-  WEEKKEYS=weeks.map(w=>w[0]);renderZones();
+  WEEKKEYS=weeks.map(w=>w[0]);renderZones();if(!G)loadGoal();
   const mx=Math.max(...weeks.map(w=>w[1]),1),W=700,H=170,bw=W/weeks.length;
   $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${H+22}">`+weeks.map(([k,v],i)=>{const h=v/mx*H;return `<rect x="${i*bw+3}" y="${H-h}" width="${bw-6}" height="${h}" rx="3" fill="var(--acc)"/><text x="${i*bw+bw/2}" y="${H-h-3}" fill="var(--mut)" font-size="11" text-anchor="middle">${v?Math.round(v):''}</text><text x="${i*bw+bw/2}" y="${H+16}" fill="var(--mut)" font-size="10" text-anchor="middle">${k.slice(8)}.${k.slice(5,7)}</text>`}).join('')+'</svg>';
   const months=[...new Set(RUNS.map(r=>monKey(r.start_time)))];
   $('mon').innerHTML=months.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
   $('mon').onchange=renderList;renderList();
 }
+let G=null;
+async function loadGoal(){
+  for(let i=0;i<10;i++){const {data,error}=await sb.rpc('refresh_best5k');if(error||!data)break}
+  const {data,error}=await sb.from('run_best5k').select('run_id,sec,avg_hr,alt_range').range(0,999);
+  if(error){$('goalsum').textContent='Fehler: '+error.message;return}
+  const byId=Object.fromEntries(RUNS.map(r=>[r.id,r]));
+  G=(data||[]).map(b=>({...b,run:byId[b.run_id]})).filter(b=>b.run&&b.avg_hr&&b.alt_range<=40).map(b=>({t:new Date(b.run.start_time),sec:b.sec,hr:b.avg_hr,title:b.run.title})).sort((a,b)=>a.t-b.t);
+  renderGoal();
+}
+function renderGoal(){
+  if(!G)return;
+  const gd=localStorage.getItem('gdate')||'2027-04-01';$('gdate').value=gd;
+  const hard=G.filter(p=>p.hr>=ZONES.m+1),mid=G.filter(p=>p.hr>=145&&p.hr<ZONES.m+1);
+  const TARGET=1350,mm=x=>Math.floor(x/60)+':'+String(Math.round(x%60)).padStart(2,'0');
+  const last=hard[hard.length-1];
+  const days=Math.round((new Date(gd+'T12:00:00')-new Date())/86400000);
+  $('goalsum').innerHTML=last?`<div class="kpis"><div class="kpi"><b>${mm(last.sec)}</b><span>letzter harter 5-km-Abschnitt (${esc(day(last.t))}, HF ${Math.round(last.hr)})</span></div><div class="kpi"><b>${mm(Math.max(0,last.sec-TARGET))}</b><span>bis 22:30 (${((last.sec-TARGET)/5).toFixed(1)} s/km)</span></div><div class="kpi"><b>${days>0?days+' Tage':'–'}</b><span>bis Zeitlauf</span></div></div>`:'<span class="tag">Noch keine harten flachen 5-km-Abschnitte.</span>';
+  // Streudiagramm
+  const pts=hard.concat(mid);if(!pts.length){$('goalchart').innerHTML='';return}
+  const W=700,H=220,FS=20,t0=new Date('2026-01-01'),t1=new Date(Math.max(Date.now(),new Date(pts[pts.length-1].t)));
+  const ymin=1300,ymax=Math.max(1620,...pts.map(p=>p.sec+30)),X=d=>(d-t0)/(t1-t0)*(W-40)+20,Y=v=>(v-ymin)/(ymax-ymin)*H;
+  let g=`<line x1="0" x2="${W}" y1="${Y(TARGET)}" y2="${Y(TARGET)}" stroke="var(--acc)" stroke-dasharray="8 6"/><text x="${W-4}" y="${Y(TARGET)-6}" fill="var(--acc)" font-size="${FS}" text-anchor="end">22:30</text>`;
+  for(const v of [1380,1500,1620]){if(v<=ymax)g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="4" y="${Y(v)-4}" fill="var(--mut)" font-size="${FS-4}">${mm(v)}</text>`}
+  for(let m=0;m<12;m+=2){const d=new Date(2026,m,1);if(d<=t1)g+=`<text x="${X(d)}" y="${H+FS+4}" fill="var(--mut)" font-size="${FS-4}" text-anchor="middle">${String(m+1).padStart(2,'0')}/26</text>`}
+  g+=mid.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.sec)}" r="6" fill="#ffc861" opacity=".8"/>`).join('')+hard.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.sec)}" r="9" fill="var(--hr)"/>`).join('');
+  $('goalchart').innerHTML=`<svg viewBox="0 0 ${W} ${H+FS+10}">${g}</svg>`;
+  // Trend mittel (letzte 16 Wochen)
+  const cut=new Date(Date.now()-112*86400000),m16=mid.filter(p=>p.t>=cut);let tr='';
+  if(m16.length>=5){const xs=m16.map(p=>(p.t-cut)/86400000),ys=m16.map(p=>p.sec),n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n,sl=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/xs.reduce((a,x)=>a+(x-mx)**2,0);tr=` Trend bei mittlerem Puls (letzte 16 Wochen, ${n} Abschnitte, grobe Schätzung): ${sl*30<0?'schneller um':'langsamer um'} ${Math.abs(sl*30).toFixed(0)} s pro Monat.`}
+  $('goalnote').textContent=`Zählt den schnellsten zusammenhängenden 5-km-Abschnitt je Lauf (flach, Höhenunterschied bis 40 m); Trails und Abschnitte mit zu wenig Höhenprofil sind ausgeschlossen. Harte Abschnitte: ${hard.length}.${tr} Eine belastbare Rennzeit-Prognose lässt sich daraus nicht ableiten: Abschnitte bei unterschiedlichem Puls sind nicht vergleichbar, und harte Vergleichswerte gibt es nur wenige.`;
+}
+$('gdate').onchange=()=>{try{localStorage.setItem('gdate',$('gdate').value)}catch(e){}renderGoal()};
 async function renderZones(){
   $('z1').value=ZONES.e;$('z2').value=ZONES.m;
   const {data,error}=await sb.rpc('week_zone_seconds',{easy_max:ZONES.e,mid_max:ZONES.m});
@@ -153,7 +190,7 @@ async function renderZones(){
   const l4=rows.slice(-4).reduce((a,r)=>[a[0]+r[1],a[1]+r[2],a[2]+r[3]],[0,0,0]),t4=l4[0]+l4[1]+l4[2];
   $('zsum').textContent=t4?`Letzte 4 Wochen (Minuten in Bewegung): locker ${Math.round(l4[0]/t4*100)} %, mittel ${Math.round(l4[1]/t4*100)} %, hart ${Math.round(l4[2]/t4*100)} %.`:'Keine Pulsdaten.';
 }
-function saveZones(){const e=parseInt($('z1').value,10),m=parseInt($('z2').value,10);if(!(e>0&&m>e)){$('zsum').textContent='Ungültig: „mittel bis" muss größer sein als „locker bis".';return}ZONES={e,m};try{localStorage.setItem('zones',JSON.stringify(ZONES))}catch(x){}renderZones()}
+function saveZones(){const e=parseInt($('z1').value,10),m=parseInt($('z2').value,10);if(!(e>0&&m>e)){$('zsum').textContent='Ungültig: „mittel bis" muss größer sein als „locker bis".';return}ZONES={e,m};try{localStorage.setItem('zones',JSON.stringify(ZONES))}catch(x){}renderZones();renderGoal()}
 function renderList(){
   const m=$('mon').value;
   $('list').innerHTML=RUNS.filter(r=>monKey(r.start_time)===m).map(r=>`<div class="run" data-id="${esc(r.id)}"><div class="t">${esc(r.title)}</div><div class="m">${esc(day(r.start_time))} · ${fmtKm(r.distance_m)} km · ${fmtT(r.duration_s)} · ${fmtPace(r.duration_s/(r.distance_m/1000))} /km${r.avg_hr?' · Ø '+Math.round(r.avg_hr)+' bpm':''}</div></div>`).join('')||'<div class="m">Keine Läufe.</div>';
