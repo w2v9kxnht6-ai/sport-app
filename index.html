@@ -32,6 +32,9 @@ svg{width:100%;max-width:100%;height:auto;display:block}
 .hidden{display:none}
 .tag{color:var(--mut);font-size:12px}
 #dsub{text-align:right}
+.zset{display:flex;gap:10px;margin:10px 0 6px}.zset label{flex:1;margin:0}.zset input{margin-top:4px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.pill{display:inline-block;background:#2a2f3b;color:var(--mut);border-radius:999px;padding:2px 8px;font-size:11px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -49,6 +52,11 @@ svg{width:100%;max-width:100%;height:auto;display:block}
   <div class="row"><h1>Läufe</h1><button class="ghost" id="out">Abmelden</button></div>
   <div class="kpis" id="kpis"></div>
   <div class="card" style="margin-top:12px"><h2>Kilometer pro Woche (letzte 16 Wochen)</h2><div id="weeks"></div></div>
+  <div class="card"><h2>Intensität pro Woche<span class="pill">vorläufig</span></h2>
+    <div class="leg"><span><i style="background:var(--ok)"></i>locker</span><span><i style="background:#ffc861"></i>mittel</span><span><i style="background:var(--hr)"></i>hart</span></div>
+    <div id="zones"></div><div class="tag" id="zsum" style="margin-top:6px"></div>
+    <div class="zset"><label>Locker bis (bpm)<input id="z1" type="number" inputmode="numeric" min="80" max="200"></label><label>Mittel bis (bpm)<input id="z2" type="number" inputmode="numeric" min="80" max="200"></label></div>
+    <div class="tag">Strava-Zonen: Z2 bis 138, Z3 139–151, ab 152 hart. Gelten bis zum 30-min-Test im Jänner, danach hier anpassen. Zählt nur Zeit in Bewegung. Auf Trails liegt der Puls bei gleichem Gefühl oft höher.</div></div>
   <div class="card"><div class="row"><h2 style="margin:0">Alle Läufe</h2>
     <select id="mon" style="width:auto"></select></div>
     <div id="list"></div></div>
@@ -73,7 +81,8 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let RUNS=[];
+let RUNS=[],WEEKKEYS=[];
+let ZONES=(()=>{try{const z=JSON.parse(localStorage.getItem('zones'));if(z&&z.e>0&&z.m>z.e)return z}catch(e){}return{e:138,m:151}})();
 
 function show(which){for(const k of['login','app','detail'])$(k).classList.toggle('hidden',k!==which)}
 const fmtKm=m=>(m/1000).toFixed(2);
@@ -93,6 +102,7 @@ $('go').onclick=async()=>{
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
 $('out').onclick=async()=>{await sb.auth.signOut();RUNS=[];show('login')};
 $('back').onclick=()=>show('app');
+$('z1').onchange=saveZones;$('z2').onchange=saveZones;
 
 async function start(){
   const {data:{session}}=await sb.auth.getSession();
@@ -110,18 +120,35 @@ async function start(){
 
 function renderApp(){
   const km=RUNS.reduce((a,r)=>a+r.distance_m,0)/1000, secs=RUNS.reduce((a,r)=>a+r.duration_s,0);
-  $('kpis').innerHTML=[[RUNS.length,'Läufe'],[km.toFixed(0)+' km','Gesamt'],[(secs/3600).toFixed(0)+' h','Laufzeit']].map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  $('kpis').innerHTML=[[RUNS.length,'Läufe 2026']].map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   // Wochen-km (Montag-basiert, Europe/Vienna-Tag)
   const wk={};
   for(const r of RUNS){const d=new Date(dayKey(r.start_time)+'T12:00:00Z');const dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);const k=d.toISOString().slice(0,10);wk[k]=(wk[k]||0)+r.distance_m/1000}
   const last=new Date(dayKey(RUNS[0].start_time)+'T12:00:00Z');last.setUTCDate(last.getUTCDate()-((last.getUTCDay()+6)%7));
   const weeks=[];for(let i=15;i>=0;i--){const d=new Date(last);d.setUTCDate(d.getUTCDate()-7*i);const k=d.toISOString().slice(0,10);weeks.push([k,wk[k]||0])}
+  const cur=weeks[weeks.length-1][1],prev=weeks[weeks.length-2][1];
+  $('kpis').innerHTML=[[cur.toFixed(1)+' km','Diese Woche'],[prev.toFixed(1)+' km','Vorwoche'],[RUNS.length,'Läufe 2026']].map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  WEEKKEYS=weeks.map(w=>w[0]);renderZones();
   const mx=Math.max(...weeks.map(w=>w[1]),1),W=700,H=170,bw=W/weeks.length;
   $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${H+22}">`+weeks.map(([k,v],i)=>{const h=v/mx*H;return `<rect x="${i*bw+3}" y="${H-h}" width="${bw-6}" height="${h}" rx="3" fill="var(--acc)"/><text x="${i*bw+bw/2}" y="${H-h-3}" fill="var(--mut)" font-size="11" text-anchor="middle">${v?Math.round(v):''}</text><text x="${i*bw+bw/2}" y="${H+16}" fill="var(--mut)" font-size="10" text-anchor="middle">${k.slice(8)}.${k.slice(5,7)}</text>`}).join('')+'</svg>';
   const months=[...new Set(RUNS.map(r=>monKey(r.start_time)))];
   $('mon').innerHTML=months.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
   $('mon').onchange=renderList;renderList();
 }
+async function renderZones(){
+  $('z1').value=ZONES.e;$('z2').value=ZONES.m;
+  const {data,error}=await sb.rpc('week_zone_seconds',{easy_max:ZONES.e,mid_max:ZONES.m});
+  if(error){$('zones').innerHTML='<span class="tag">Fehler: '+esc(error.message)+'</span>';return}
+  const by={};for(const r of data)by[r.week]=r;
+  const rows=WEEKKEYS.map(k=>{const r=by[k]||{};return[k,+r.easy_s||0,+r.mid_s||0,+r.hard_s||0]});
+  const mx=Math.max(...rows.map(r=>r[1]+r[2]+r[3]),1)*1.12,W=700,H=190,bw=W/rows.length,FS=20;
+  $('zones').innerHTML=`<svg viewBox="0 0 ${W} ${H+FS+10}">`+rows.map(([k,e,m,h],i)=>{
+    const tot=e+m+h,x=i*bw+4,w=bw-8;let y=H;const seg=(v,c)=>{const hh=v/mx*H;y-=hh;return hh>0?`<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${hh.toFixed(1)}" fill="${c}"/>`:''};
+    return seg(e,'var(--ok)')+seg(m,'#ffc861')+seg(h,'var(--hr)')+(tot?`<text x="${x+w/2}" y="${(y-4).toFixed(1)}" fill="var(--mut)" font-size="${FS-4}" text-anchor="middle">${Math.round(tot/60)}</text>`:'')+`<text x="${x+w/2}" y="${H+FS}" fill="var(--mut)" font-size="${FS-6}" text-anchor="middle">${k.slice(8)}.${k.slice(5,7)}</text>`}).join('')+'</svg>';
+  const l4=rows.slice(-4).reduce((a,r)=>[a[0]+r[1],a[1]+r[2],a[2]+r[3]],[0,0,0]),t4=l4[0]+l4[1]+l4[2];
+  $('zsum').textContent=t4?`Letzte 4 Wochen (Minuten in Bewegung): locker ${Math.round(l4[0]/t4*100)} %, mittel ${Math.round(l4[1]/t4*100)} %, hart ${Math.round(l4[2]/t4*100)} %.`:'Keine Pulsdaten.';
+}
+function saveZones(){const e=parseInt($('z1').value,10),m=parseInt($('z2').value,10);if(!(e>0&&m>e)){$('zsum').textContent='Ungültig: „mittel bis" muss größer sein als „locker bis".';return}ZONES={e,m};try{localStorage.setItem('zones',JSON.stringify(ZONES))}catch(x){}renderZones()}
 function renderList(){
   const m=$('mon').value;
   $('list').innerHTML=RUNS.filter(r=>monKey(r.start_time)===m).map(r=>`<div class="run" data-id="${esc(r.id)}"><div class="t">${esc(r.title)}</div><div class="m">${esc(day(r.start_time))} · ${fmtKm(r.distance_m)} km · ${fmtT(r.duration_s)} · ${fmtPace(r.duration_s/(r.distance_m/1000))} /km${r.avg_hr?' · Ø '+Math.round(r.avg_hr)+' bpm':''}</div></div>`).join('')||'<div class="m">Keine Läufe.</div>';
