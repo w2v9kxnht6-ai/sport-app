@@ -9,13 +9,17 @@
 <style>
 :root{--bg:#0f1115;--card:#181b22;--line:#262b35;--tx:#e8eaf0;--mut:#8b93a5;--acc:#4cc2ff;--hr:#ff6b6b;--ok:#6bd68a;--alt:#b69cff}
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden}
+.card,.kpi,.row>*{min-width:0}
+.card{overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .wrap{max-width:760px;margin:0 auto;padding:14px}
 h1{font-size:20px;margin:6px 0 12px}h2{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
-.kpi b{display:block;font-size:20px}.kpi span{color:var(--mut);font-size:12px}
+.kpi b{display:block;font-size:18px;white-space:nowrap}.kpi span{color:var(--mut);font-size:12px}
 input,button,select{font:inherit;color:var(--tx);background:#10131a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
 button{background:var(--acc);color:#04111a;border:0;font-weight:600;cursor:pointer}
 button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);width:auto;padding:6px 12px}
@@ -24,9 +28,10 @@ label{display:block;margin:8px 0 4px;color:var(--mut);font-size:13px}
 .run{padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
 .run:first-child{border-top:0}.run .t{font-weight:600}.run .m{color:var(--mut);font-size:13px}
 .err{color:var(--hr);margin-top:8px;min-height:1.2em}
-svg{width:100%;height:auto;display:block}
+svg{width:100%;max-width:100%;height:auto;display:block}
 .hidden{display:none}
 .tag{color:var(--mut);font-size:12px}
+#dsub{text-align:right}
 </style>
 </head>
 <body>
@@ -55,7 +60,7 @@ svg{width:100%;height:auto;display:block}
   <div class="kpis" id="dk"></div>
   <div class="card" style="margin-top:12px"><h2>Höhe (m)</h2><div id="c_alt"></div></div>
   <div class="card"><h2>Herzfrequenz (bpm)</h2><div id="c_hr"></div></div>
-  <div class="card"><h2>Pace (min/km, geglättet)</h2><div id="c_pace"></div></div>
+  <div class="card"><h2>Pace (min/km, Stillstand ausgeblendet)</h2><div id="c_pace"></div></div>
   <div class="card"><h2>Streckenform</h2><div id="c_map"></div></div>
   <div class="tag" id="dnote"></div>
 </div>
@@ -127,7 +132,7 @@ async function openRun(id){
   const r=RUNS.find(x=>x.id===id);if(!r)return;
   show('detail');
   $('dt').textContent=r.title;$('dsub').textContent=loc(r.start_time);
-  $('dk').innerHTML=[[fmtKm(r.distance_m)+' km','Distanz'],[fmtT(r.duration_s),'Zeit'],[fmtPace(r.duration_s/(r.distance_m/1000))+' /km','Ø Pace'],[r.avg_hr?Math.round(r.avg_hr):'–','Ø HF'],[r.max_hr?Math.round(r.max_hr):'–','Max HF'],[r.elevation_gain!=null?Math.round(r.elevation_gain)+' m':'–','Höhenmeter']].map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  $('dk').innerHTML=[[fmtKm(r.distance_m)+' km','Distanz'],[fmtT(r.duration_s),'Zeit'],[fmtPace(r.duration_s/(r.distance_m/1000))+' /km','Ø Pace (Gesamtzeit)'],[r.avg_hr?Math.round(r.avg_hr):'–','Ø HF'],[r.max_hr?Math.round(r.max_hr):'–','Max HF'],[r.elevation_gain!=null?Math.round(r.elevation_gain)+' m':'–','Höhenmeter']].map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   for(const c of['c_alt','c_hr','c_pace','c_map'])$(c).innerHTML='<span class="tag">lädt …</span>';
   $('dnote').textContent='';
   let S=[];
@@ -142,29 +147,33 @@ async function openRun(id){
   const T=S[S.length-1].t||1;
   $('c_alt').innerHTML=line(P,'alt','var(--alt)',T,v=>Math.round(v),true);
   $('c_hr').innerHTML=line(P,'hr','var(--hr)',T,v=>Math.round(v));
-  $('c_pace').innerHTML=line(P.map(p=>({t:p.t,pace:p.sp&&p.sp>0.5?1000/p.sp:null})),'pace','var(--ok)',T,fmtPace,false,true);
+  $('c_pace').innerHTML=line(P.map(p=>({t:p.t,pace:p.sp&&p.sp>0.8?1000/p.sp:null})),'pace','var(--ok)',T,fmtPace,false,true);
   $('c_map').innerHTML=map(P);
   $('dnote').textContent=S.length+' Messpunkte, dargestellt mit '+N+'. Zeitachse = Laufzeit.';
 }
 function line(P,key,col,T,fmt,area,invert){
-  const pts=P.filter(p=>p[key]!=null);if(pts.length<2)return '<span class="tag">Keine Daten.</span>';
-  let vs=pts.map(p=>p[key]);
+  const ok=P.filter(p=>p[key]!=null);if(ok.length<2)return '<span class="tag">Keine Daten.</span>';
+  let vs=ok.map(p=>p[key]);
   if(invert){vs=vs.slice().sort((a,b)=>a-b);var lo=vs[Math.floor(vs.length*0.02)],hi=vs[Math.floor(vs.length*0.98)]}
   else{var lo=Math.min(...vs),hi=Math.max(...vs)}
   if(hi===lo){hi=lo+1}
-  const W=700,H=150,X=t=>t/T*W,Y=v=>{const c=Math.min(Math.max(v,lo),hi);const f=(c-lo)/(hi-lo);return invert?f*H:H-f*H};
-  const d=pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p[key]).toFixed(1)).join(' ');
-  const fill=area?`<path d="${d} L${X(pts[pts.length-1].t)} ${H} L${X(pts[0].t)} ${H} Z" fill="${col}" opacity=".15"/>`:'';
+  const W=700,H=170,FS=22,X=t=>t/T*W,Y=v=>{const c=Math.min(Math.max(v,lo),hi);const f=(c-lo)/(hi-lo);return invert?f*H:H-f*H};
+  let d='',gap=true;
+  for(const p of P){if(p[key]==null){gap=true;continue}d+=(gap?'M':'L')+X(p.t).toFixed(1)+' '+Y(p[key]).toFixed(1)+' ';gap=false}
+  const fill=area?`<path d="${d} L${X(ok[ok.length-1].t)} ${H} L${X(ok[0].t)} ${H} Z" fill="${col}" opacity=".15"/>`:'';
   const top=invert?lo:hi,bot=invert?hi:lo;
-  return `<svg viewBox="0 0 ${W} ${H+18}">${fill}<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/><text x="2" y="11" fill="var(--mut)" font-size="11">${esc(fmt(top))}</text><text x="2" y="${H-3}" fill="var(--mut)" font-size="11">${esc(fmt(bot))}</text><text x="${W}" y="${H+14}" fill="var(--mut)" font-size="11" text-anchor="end">${esc(fmtT(T))}</text></svg>`;
+  const ticks=[0,.25,.5,.75,1].map((f,i)=>`<text x="${f*W}" y="${H+FS+4}" fill="var(--mut)" font-size="${FS}" text-anchor="${i===0?'start':i===4?'end':'middle'}">${esc(fmtT(T*f))}</text>`).join('');
+  const grid=`<line x1="0" x2="${W}" y1="0" y2="0" stroke="var(--line)"/><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--line)"/>`;
+  return `<svg viewBox="0 0 ${W} ${H+FS+10}">${grid}${fill}<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><text x="4" y="${FS}" fill="var(--tx)" font-size="${FS}" font-weight="600">${esc(fmt(top))}</text><text x="4" y="${H-6}" fill="var(--tx)" font-size="${FS}" font-weight="600">${esc(fmt(bot))}</text>${ticks}</svg>`;
 }
 function map(P){
   const g=P.filter(p=>p.lat!=null&&p.lon!=null);if(g.length<2)return '<span class="tag">Kein GPS.</span>';
   const la=g.map(p=>p.lat),lo=g.map(p=>p.lon),mnLa=Math.min(...la),mxLa=Math.max(...la),mnLo=Math.min(...lo),mxLo=Math.max(...lo);
   const k=Math.cos((mnLa+mxLa)/2*Math.PI/180),w=(mxLo-mnLo)*k||1e-6,h=(mxLa-mnLa)||1e-6,s=Math.min(560/w,300/h),W=w*s+20,H=h*s+20;
   const d=g.map((p,i)=>(i?'L':'M')+(((p.lon-mnLo)*k*s)+10).toFixed(1)+' '+(((mxLa-p.lat)*s)+10).toFixed(1)).join(' ');
-  const a=g[0],b=g[g.length-1],pt=(p,c)=>`<circle cx="${((p.lon-mnLo)*k*s+10).toFixed(1)}" cy="${((mxLa-p.lat)*s+10).toFixed(1)}" r="5" fill="${c}"/>`;
-  return `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="max-height:340px"><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>${pt(a,'#6bd68a')}${pt(b,'#ff6b6b')}</svg>`;
+  const a=g[0],b=g[g.length-1],pt=(p,c)=>`<circle cx="${((p.lon-mnLo)*k*s+10).toFixed(1)}" cy="${((mxLa-p.lat)*s+10).toFixed(1)}" r="${(Math.max(W,H)/70).toFixed(1)}" fill="${c}"/>`;
+  const M=Math.max(W,H),sw=(M/150).toFixed(2),Wp=Math.max(W,H/1.3),ox=-((Wp-W)/2);
+  return `<svg viewBox="${ox.toFixed(0)} 0 ${Wp.toFixed(0)} ${H.toFixed(0)}"><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="${sw}" stroke-linejoin="round"/>${pt(a,'#6bd68a')}${pt(b,'#ff6b6b')}</svg>`;
 }
 sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT')show('login')});
 start();
