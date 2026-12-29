@@ -15,7 +15,8 @@
 :root{--bg:#0f1115;--card:#181b22;--line:#262b35;--tx:#e8eaf0;--mut:#8b93a5;--acc:#4cc2ff;--hr:#ff6b6b;--ok:#6bd68a;--alt:#b69cff;--inp:#10131a;--pill:#2a2f3b;--mid:#ffc861;--hrl:#ff7aa8;--warm:#ffb454;--bar:#262b35}
 @media (prefers-color-scheme: light){:root{--bg:#f4f5f8;--card:#ffffff;--line:#e2e5ec;--tx:#14171c;--mut:#5b6475;--acc:#0a7fd0;--hr:#d93636;--ok:#1b8f4e;--alt:#6d4fe0;--inp:#f4f5f8;--pill:#e9ecf2;--mid:#b07800;--hrl:#c2255c;--warm:#e8890c;--bar:#e6e9f0}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+button,a,input,select,.run,.last,summary{touch-action:manipulation}
 html,body{max-width:100%;overflow-x:hidden}
 .card,.kpi,.row>*{min-width:0}
 .card{overflow:hidden}
@@ -58,12 +59,47 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
 .tbl .r{display:grid;grid-template-columns:auto minmax(0,1fr) 3.4em 3.4em 2.5em;gap:6px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
 .tbl .r>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbl .r span.n{text-align:right}
 .tbl .hd{cursor:default;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-top:0;padding-bottom:4px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips button{width:auto;min-width:44px;background:var(--pill);color:var(--tx);padding:8px 12px;border-radius:99px;font-weight:600}.chips button.on{background:var(--acc);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips button{width:auto;min-width:52px;min-height:52px;background:var(--pill);color:var(--tx);padding:8px 12px;border-radius:99px;font-weight:600}.chips button.on{background:var(--acc);color:#fff}
 #c_map .lm{height:280px;border-radius:14px;overflow:hidden;z-index:0}.dark-tiles .leaflet-tile{filter:brightness(.8) contrast(1.05)}
 .nav2{display:flex;gap:8px}.nav2 button{width:auto;background:var(--pill);color:var(--tx);padding:6px 12px}
 .pl{padding:10px 0;border-top:1px solid var(--line)}.pl:first-of-type{border-top:0}.pl b{display:block}.pl span{color:var(--mut);font-size:13px}
 textarea{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:70px}
 .pill{display:inline-block;text-transform:none;letter-spacing:0;background:var(--pill);color:var(--mut);border-radius:999px;padding:2px 8px;font-size:11px;margin-left:6px}
+/* Looks: A = dunkel, große Zahlen, Orange; B = hell, Typografie, Linien */
+html[data-look="a"]{--bg:#0b0b0c;--card:#151516;--line:#242427;--tx:#f6f6f7;--mut:#9b9ba3;--acc:#ff5a1f;--warm:#ffffff;--bar:#2a2a2e;--inp:#0f0f10;--pill:#26262a;--ok:#7bd88f;--mid:#ffc861;--hr:#ff6b6b;--alt:#b69cff;--hrl:#ff8aa8;color-scheme:dark}
+html[data-look="a"] body{font-family:-apple-system,system-ui,sans-serif}
+html[data-look="a"] .card{border:0;border-radius:26px;padding:20px 18px}
+html[data-look="a"] h2{font-size:22px;text-transform:none;letter-spacing:-.01em;color:var(--tx);font-weight:700;margin-bottom:14px}
+html[data-look="a"] h1{font-size:26px}
+html[data-look="a"] .gl .big{font-size:40px;letter-spacing:-.03em}
+html[data-look="a"] .kpi{border:0;border-radius:22px;padding:14px}html[data-look="a"] .kpi b{font-size:26px}
+html[data-look="a"] .pb{height:10px}html[data-look="a"] .pb u{background:#fff}
+html[data-look="a"] button{background:var(--acc);color:#fff}html[data-look="a"] button.ghost{background:transparent;color:var(--tx);border:1.5px solid #3a3a3f;border-radius:99px}
+html[data-look="a"] .chips button{background:var(--pill);color:var(--tx)}html[data-look="a"] .chips button.on{background:var(--acc);color:#fff}
+html[data-look="a"] .brand svg rect{fill:var(--acc)}
+html[data-look="a"] #weeks svg polyline{stroke-width:5}
+html[data-look="a"] .dark-tiles .leaflet-tile,html[data-look="a"] .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.9) saturate(.7)}
+html[data-look="b"]{--bg:#fff;--card:#fff;--line:#111;--tx:#111;--mut:#555;--acc:#111;--warm:#e8590c;--bar:#e4e4e7;--inp:#fff;--pill:#efeff1;--ok:#14733a;--mid:#b07800;--hr:#c92a2a;--alt:#555;--hrl:#c92a2a;color-scheme:light}
+html[data-look="b"] body{font-family:Charter,'Iowan Old Style',Georgia,serif;background:#fff}
+html[data-look="b"] h1,html[data-look="b"] h2,html[data-look="b"] .big,html[data-look="b"] .kpi b,html[data-look="b"] button,html[data-look="b"] .tbl .hd{font-family:'Avenir Next Condensed','Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.05em}
+html[data-look="b"] .card{background:none;border:0;border-top:2px solid #111;border-radius:0;padding:14px 0;overflow:visible}
+html[data-look="b"] h1{font-size:28px;font-weight:800;margin:0}
+html[data-look="b"] h2{font-size:17px;font-weight:800;color:#111}
+html[data-look="b"] .gl .big{font-size:38px;font-weight:700;letter-spacing:.01em}
+html[data-look="b"] .kpi{border:0;border-top:2px solid #111;border-radius:0;padding:8px 0 0;background:none}html[data-look="b"] .kpi b{font-size:26px;font-weight:700}
+html[data-look="b"] .tag,html[data-look="b"] .kpi span,html[data-look="b"] .gl span,html[data-look="b"] label,html[data-look="b"] .m{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#444}
+html[data-look="b"] .pb{height:7px;border-radius:0}html[data-look="b"] .pb i,html[data-look="b"] .pb s{border-radius:0}html[data-look="b"] .pb u{border-radius:0;width:14px;height:14px;margin:-7px 0 0 -7px;border:0;background:var(--warm)}
+html[data-look="b"] button{background:#fff;color:#111;border:1.5px solid #111;border-radius:0;font-weight:800}html[data-look="b"] button.ghost{border-radius:0;color:#111;border-color:#111}
+html[data-look="b"] .chips button{border-radius:0;background:#fff}html[data-look="b"] .chips button.on{background:#111;color:#fff}
+html[data-look="b"] input,html[data-look="b"] select,html[data-look="b"] textarea{border-radius:0;border:1.5px solid #111;background:#fff}
+html[data-look="b"] .brand svg rect{fill:#111}html[data-look="b"] .brand svg{border-radius:0}
+html[data-look="b"] .pill{border-radius:0;background:#111;color:#fff}
+html[data-look="b"] #weeks svg polygon,html[data-look="b"] #weeks svg rect{opacity:.1}
+html[data-look="b"] .leaflet-tile{filter:grayscale(1) contrast(1.1)}
+html[data-look="b"] .tbl .r{border-top:1px solid #111}
+html[data-look="b"] .leaflet-container{border-radius:0}html[data-look="b"] #c_map .lm{border-radius:0}
+html[data-look="b"] .gl span.big{font-family:'Avenir Next Condensed','Barlow Condensed','Arial Narrow',sans-serif;font-size:42px;font-weight:700;letter-spacing:.01em;text-transform:uppercase;color:#111}
+.looks{display:flex;gap:8px;justify-content:center;padding:6px 0 4px}.looks button{width:auto;min-height:36px;padding:4px 14px;background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:99px;font-weight:600}.looks button.on{color:var(--tx);border-color:var(--tx)}
 </style>
 </head>
 <body>
@@ -89,8 +125,8 @@ textarea{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var
   <div class="row" style="margin-bottom:10px"><div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="var(--acc)"/><path d="M10 46 C20 46 22 30 31 30 C40 30 40 40 54 20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="54" cy="20" r="6" fill="var(--warm)" stroke="#fff" stroke-width="3"/></svg><div><h1>Läufe</h1><small>Winterbasis · Ziel 5 km 22:30</small></div></div><button class="ghost" id="out">Abmelden</button></div>
   <div class="card last hidden" id="lastrun" style="margin-bottom:12px"></div>
   <div class="card" id="plan"><h2>Nächster Lauf</h2><div id="planlist"></div><div id="planform" class="hidden"></div><div style="margin-top:8px"><button class="ghost" id="plannew">+ Eintrag</button></div></div>
-  <div class="card"><h2>Meine Ziele</h2><div id="goals"></div>
-    <details style="margin-top:10px"><summary class="tag" style="cursor:pointer">Ziele ändern</summary><div class="zset"><label>Woche von (km)<input id="g1" type="number" inputmode="numeric" min="1" max="300"></label><label>bis (km)<input id="g2" type="number" inputmode="numeric" min="1" max="300"></label><label>Jahr (km)<input id="g3" type="number" inputmode="numeric" min="1" max="20000"></label></div><div class="tag">Wochenband aus dem Winterplan (45 bis 55 km). Strava steht auf 40 km.</div></details></div>
+  <div class="card"><h2>Meine Ziele</h2><div id="goals" style="cursor:pointer"></div>
+    <details id="gdet" style="margin-top:10px"><summary class="tag" style="cursor:pointer">Ziele ändern</summary><div class="zset"><label>Woche von (km)<input id="g1" type="number" inputmode="numeric" min="1" max="300"></label><label>bis (km)<input id="g2" type="number" inputmode="numeric" min="1" max="300"></label><label>Jahr (km)<input id="g3" type="number" inputmode="numeric" min="1" max="20000"></label></div><div class="tag">Wochenband aus dem Winterplan (45 bis 55 km). Strava steht auf 40 km.</div></details></div>
   <div class="kpis" id="kpis"></div>
   <div class="card" style="margin-top:12px"><h2>Kilometer pro Woche (letzte 12 Wochen)</h2><div id="weeks"></div><div class="tag">Orange Punkt = laufende Woche, noch nicht abgeschlossen. Heller Streifen = Wochenband.</div></div>
   <div class="card"><h2>Intensität pro Woche<span class="pill">vorläufig</span></h2>
@@ -129,6 +165,7 @@ textarea{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var
 
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="looks" id="looks"><button data-l="">Aktuell</button><button data-l="a">Look A</button><button data-l="b">Look B</button></div>
 <div class="tag" id="ver" style="text-align:center;padding:0 0 18px"></div>
 <script src="vendor/supabase-js-2.121.0.js"></script>
 <script src="vendor/leaflet-1.9.4.js"></script>
@@ -138,7 +175,10 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.3';
+(()=>{const q=new URLSearchParams(location.search).get('look');let l=q!==null?q:(localStorage.getItem('look')||'');if(!['a','b'].includes(l))l='';
+  const set=v=>{document.documentElement.dataset.look=v;try{localStorage.setItem('look',v)}catch(e){}document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('on',b.dataset.l===v));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='b'?'#ffffff':'#0b0b0c';if(typeof RUNS!=='undefined'&&RUNS.length&&typeof renderApp==='function')renderApp()};
+  window.__setLook=set;document.querySelectorAll('#looks button').forEach(b=>b.onclick=()=>set(b.dataset.l));document.documentElement.dataset.look=l;document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('on',b.dataset.l===l))})();
+const APP_VERSION='2026-12-30.4';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES=(()=>{try{const z=JSON.parse(localStorage.getItem('zones'));if(z&&z.e>0&&z.m>z.e)return z}catch(e){}return{e:138,m:151}})();
@@ -249,7 +289,7 @@ function renderCurve(weeks){
   $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${H+30}">${band}${area}<polyline fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/><line x1="${X(n-2)}" y1="${Y(w[n-2][1])}" x2="${X(li)}" y2="${Y(w[li][1])}" stroke="var(--warm)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>${full.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x[1])}" r="5" fill="var(--acc)"/>`).join('')}<circle cx="${X(li)}" cy="${Y(w[li][1])}" r="9" fill="var(--warm)" stroke="var(--card)" stroke-width="4"/>${labels}</svg>`;
 }
 function saveGoals(){const lo=+$('g1').value,hi=+$('g2').value,y=+$('g3').value;if(!(lo>0&&hi>=lo&&y>0)){toast('Ungültig: „bis“ muss mindestens „von“ sein.');return}GOALS={lo,hi,y};try{localStorage.setItem('goals',JSON.stringify(GOALS))}catch(e){}if(RUNS.length)renderApp()}
-$('g1').onchange=$('g2').onchange=$('g3').onchange=saveGoals;
+$('g1').onchange=$('g2').onchange=$('g3').onchange=saveGoals;$('goals').onclick=()=>{$('gdet').open=!$('gdet').open};
 function renderForm(){
   const el=$('formbar');if(!G)return;const T=1350,cut=new Date(Date.now()-56*86400000),h=G.filter(p=>p.hr>=ZONES.m+1&&p.t>=cut),mm=x=>Math.floor(x/60)+':'+String(Math.round(x%60)).padStart(2,'0');
   const lo=1320,hi=1500,P=v=>(Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*100).toFixed(1)+'%';
