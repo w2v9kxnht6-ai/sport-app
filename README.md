@@ -4,7 +4,7 @@ Privates Lauf-Dashboard (Login erforderlich). Backend: Supabase-Projekt `sport`,
 
 - `index.html`: App in einer Datei, Anmeldung über Supabase Auth, Zugriff nur für das Konto des Besitzers (RLS-Policy).
 - `vendor/`: supabase-js lokal eingebunden (Version und Prüfsumme in `vendor/README.txt`).
-- `sw.js`, `manifest.webmanifest`: Home-Symbol und Offline-Hülle.
+- `manifest.webmanifest`, Icons: Home-Symbol. **Kein Offline-Modus** (Entscheidung Tobias); `sw.js` räumt nur alte Installationen auf.
 - `.github/workflows/keepalive.yml`: tägliche Abfrage, damit das Gratis-Projekt nicht pausiert.
 
 ## Test

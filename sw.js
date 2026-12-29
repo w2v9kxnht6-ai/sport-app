@@ -1,9 +1,8 @@
-// Minimaler Service Worker: App-Hülle offline, Daten immer live (nie gecacht).
-const C='lauf-shell-v2',SHELL=['./','index.html','manifest.webmanifest','icon-192.png','vendor/supabase-js-2.121.0.js'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{
-  const u=new URL(e.request.url);
-  if(e.request.method!=='GET'||u.origin!==location.origin)return; // Supabase & CDN nie anfassen
-  e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('index.html'))));
-});
+// Offline-Modus ist abgeschaltet (Entscheidung Tobias, 29.12.2026). Diese Datei räumt alte Installationen auf:
+// löscht die Zwischenspeicher und meldet sich selbst ab. Danach lädt die App immer live.
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+  for(const k of await caches.keys())await caches.delete(k);
+  await self.registration.unregister();
+  for(const c of await self.clients.matchAll())c.navigate(c.url);
+})())});
