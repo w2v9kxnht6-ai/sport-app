@@ -127,7 +127,7 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.1';
+const APP_VERSION='2026-12-30.2';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES=(()=>{try{const z=JSON.parse(localStorage.getItem('zones'));if(z&&z.e>0&&z.m>z.e)return z}catch(e){}return{e:138,m:151}})();
@@ -163,7 +163,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(
 document.getElementById('ver').textContent='Version '+APP_VERSION;
 async function checkVersion(){
   try{const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/APP_VERSION='([^']+)'/);
-    if(m&&m[1]!==APP_VERSION){toast('Neue Version '+m[1]+' verfügbar. Seite neu laden.');document.getElementById('ver').innerHTML='Version '+APP_VERSION+' · <a href="#" id="relo" style="color:var(--acc)">Neu laden</a>';document.getElementById('relo').onclick=async e=>{e.preventDefault();try{for(const k of await caches.keys())await caches.delete(k)}catch(x){}location.reload()}}}catch(e){}
+    if(m&&m[1]!==APP_VERSION){if(!sessionStorage.getItem('rl_'+m[1])){try{sessionStorage.setItem('rl_'+m[1],'1')}catch(e){}location.replace(location.pathname+'?v='+Date.now());return}toast('Neue Version '+m[1]+' verfügbar. Seite neu laden.');document.getElementById('ver').innerHTML='Version '+APP_VERSION+' · <a href="#" id="relo" style="color:var(--acc)">Neu laden</a>';document.getElementById('relo').onclick=async e=>{e.preventDefault();try{for(const k of await caches.keys())await caches.delete(k)}catch(x){}location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LASTLOAD&&Date.now()-LASTLOAD>60000){checkVersion();if(!$('app').classList.contains('hidden'))start()}});
 checkVersion();
