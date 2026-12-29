@@ -13,3 +13,6 @@ Privates Lauf-Dashboard (Login erforderlich). Backend: Supabase-Projekt `sport`,
 ## Bewusst nicht umgesetzt
 - Strava-Titel oder andere Strava-API-Daten speichern (Strava-API-Regeln).
 - Prognose der Rennzeit: aus den vorhandenen Daten nicht belastbar.
+
+## Karte, Plan, RPE
+Karte: Leaflet (vendor/, BSD-2) mit OpenStreetMap-Kacheln; der Kartendienst sieht den angezeigten Ausschnitt. Tabellen `run_feedback` (RPE, Beine) und `plan_items` (nächster Lauf) liegen in Supabase, nur für den Besitzer lesbar.

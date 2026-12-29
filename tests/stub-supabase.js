@@ -12,6 +12,9 @@
       lt(k,v){q.filters.push(r=>r[k]<v);return b},
       order(k,o){q.ord=[k,!(o&&o.ascending===false)];return b},
       range(a,z){q.rng=[a,z];return b},
+      upsert(row){const t=DB[table]=DB[table]||[];const k=row.run_id?'run_id':'id';const i=t.findIndex(x=>x[k]===row[k]);if(i>=0)t[i]={...t[i],...row};else t.push(row);window.__ups=row;return Promise.resolve({data:null,error:null})},
+      insert(row){(DB[table]=DB[table]||[]).push({id:'p'+Math.random(),...row});window.__ins=row;return Promise.resolve({data:null,error:null})},
+      update(row){window.__upd2=row;return {eq(){return Promise.resolve({data:null,error:null})}}},
       then(res,rej){
         return new Promise(r=>setTimeout(()=>{
           if(!session) return r({data:[],error:null}); // RLS: ohne Login leer

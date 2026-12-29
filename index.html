@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/leaflet-1.9.4.css">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Läufe">
@@ -54,6 +55,14 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
 .gl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:12px}.gl:first-of-type{margin-top:0}.gl .big{font-size:24px;font-weight:700;letter-spacing:-.01em}.gl span{color:var(--mut);font-size:13px}.gl .big{color:var(--tx)}
 .bdg{display:flex;gap:8px;flex-wrap:wrap}.bdg span{border:1.5px solid var(--acc);color:var(--acc);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600}.bdg span.off{border-style:dashed;border-color:var(--line);color:var(--mut)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0;background:var(--pill)}.dot.g{background:var(--ok)}.dot.y{background:#e0b000}.dot.o{background:var(--warm)}.dot.n{background:var(--pill);box-shadow:inset 0 0 0 2px var(--mut)}
+.tbl .r{display:grid;grid-template-columns:auto minmax(0,1fr) 3.4em 3.4em 2.5em;gap:6px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.tbl .r>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbl .r span.n{text-align:right}
+.tbl .hd{cursor:default;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-top:0;padding-bottom:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips button{width:auto;min-width:44px;background:var(--pill);color:var(--tx);padding:8px 12px;border-radius:99px;font-weight:600}.chips button.on{background:var(--acc);color:#fff}
+#c_map .lm{height:280px;border-radius:14px;overflow:hidden;z-index:0}.dark-tiles .leaflet-tile{filter:brightness(.8) contrast(1.05)}
+.nav2{display:flex;gap:8px}.nav2 button{width:auto;background:var(--pill);color:var(--tx);padding:6px 12px}
+.pl{padding:10px 0;border-top:1px solid var(--line)}.pl:first-of-type{border-top:0}.pl b{display:block}.pl span{color:var(--mut);font-size:13px}
+textarea{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:70px}
 .pill{display:inline-block;text-transform:none;letter-spacing:0;background:var(--pill);color:var(--mut);border-radius:999px;padding:2px 8px;font-size:11px;margin-left:6px}
 </style>
 </head>
@@ -79,11 +88,11 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
 <div id="app" class="hidden">
   <div class="row" style="margin-bottom:10px"><div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="var(--acc)"/><path d="M10 46 C20 46 22 30 31 30 C40 30 40 40 54 20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="54" cy="20" r="6" fill="var(--warm)" stroke="#fff" stroke-width="3"/></svg><div><h1>Läufe</h1><small>Winterbasis · Ziel 5 km 22:30</small></div></div><button class="ghost" id="out">Abmelden</button></div>
   <div class="card last hidden" id="lastrun" style="margin-bottom:12px"></div>
+  <div class="card" id="plan"><h2>Nächster Lauf</h2><div id="planlist"></div><div id="planform" class="hidden"></div><div style="margin-top:8px"><button class="ghost" id="plannew">+ Eintrag</button></div></div>
   <div class="card"><h2>Meine Ziele</h2><div id="goals"></div>
     <details style="margin-top:10px"><summary class="tag" style="cursor:pointer">Ziele ändern</summary><div class="zset"><label>Woche von (km)<input id="g1" type="number" inputmode="numeric" min="1" max="300"></label><label>bis (km)<input id="g2" type="number" inputmode="numeric" min="1" max="300"></label><label>Jahr (km)<input id="g3" type="number" inputmode="numeric" min="1" max="20000"></label></div><div class="tag">Wochenband aus dem Winterplan (45 bis 55 km). Strava steht auf 40 km.</div></details></div>
   <div class="kpis" id="kpis"></div>
   <div class="card" style="margin-top:12px"><h2>Kilometer pro Woche (letzte 12 Wochen)</h2><div id="weeks"></div><div class="tag">Orange Punkt = laufende Woche, noch nicht abgeschlossen. Heller Streifen = Wochenband.</div></div>
-  <div class="card"><h2>Abzeichen</h2><div class="bdg" id="badges"></div></div>
   <div class="card"><h2>Intensität pro Woche<span class="pill">vorläufig</span></h2>
     <div class="leg"><span><i style="background:var(--ok)"></i>locker</span><span><i style="background:var(--mid)"></i>mittel</span><span><i style="background:var(--hr)"></i>hart</span></div>
     <div id="zones"></div><div class="tag" id="zsum" style="margin-top:6px"></div>
@@ -102,13 +111,14 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
 </div>
 
 <div id="detail" class="hidden">
-  <div class="row"><button class="ghost" id="back">← Zurück</button><span class="tag" id="dsub"></span></div>
+  <div class="row"><button class="ghost" id="back">← Zurück</button><div class="nav2"><button id="prevb" aria-label="Älterer Lauf">‹ älter</button><button id="nextb" aria-label="Neuerer Lauf">neuer ›</button></div></div><div class="tag" id="dsub" style="text-align:left;margin-top:6px"></div>
   <h1 id="dt" style="margin-top:10px"></h1>
   <div class="kpis" id="dk"></div>
   <div class="card" style="margin-top:12px"><h2>Höhe (m)</h2><div id="c_alt"></div></div>
   <div class="card"><h2>Herzfrequenz (bpm)</h2><div id="c_hr"></div></div>
   <div class="card"><h2>Pace (min/km, Stillstand ausgeblendet)</h2><div id="c_pace"></div></div>
-  <div class="card"><h2>Streckenform</h2><div id="c_map"></div></div>
+  <div class="card" id="fbcard"></div>
+  <div class="card"><h2>Karte</h2><div id="c_map"></div><div class="tag" style="margin-top:6px">Kartenkacheln lädt dein Handy direkt von OpenStreetMap; der Dienst sieht den angezeigten Ausschnitt. © OpenStreetMap-Mitwirkende.</div></div>
   <div class="card hidden" id="same"><h2>Gleiche Strecke<span class="pill" id="rname"></span></h2>
     <div id="samelist"></div>
     <div class="zset"><label>Strecke benennen<input id="rn" type="text" maxlength="60" placeholder="z. B. Hauptstrecke"></label><label style="flex:0 0 90px">&nbsp;<button id="rnb">Speichern</button></label></div>
@@ -121,13 +131,14 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
 <div class="toast" id="toast" role="status"></div>
 <div class="tag" id="ver" style="text-align:center;padding:0 0 18px"></div>
 <script src="vendor/supabase-js-2.121.0.js"></script>
+<script src="vendor/leaflet-1.9.4.js"></script>
 <script>
 const SB_URL='https://kwtnquorbsyvjelndrce.supabase.co';
 const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by design; Schutz = Login + RLS
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.2';
+const APP_VERSION='2026-12-30.3';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES=(()=>{try{const z=JSON.parse(localStorage.getItem('zones'));if(z&&z.e>0&&z.m>z.e)return z}catch(e){}return{e:138,m:151}})();
@@ -187,7 +198,7 @@ async function start(){
     if(error){toast('Fehler beim Laden: '+error.message);break}
     all=all.concat(data);if(data.length<1000)break;from+=1000;
   }
-  RUNS=all;LASTLOAD=Date.now();
+  RUNS=all;LASTLOAD=Date.now();{const {data:f}=await sb.from('run_feedback').select('run_id,rpe,legs');FB=Object.fromEntries((f||[]).map(x=>[x.run_id,x]))}
   (async()=>{for(const f of['refresh_run_summaries','refresh_route_sigs']){for(let i=0;i<15;i++){const {data,error}=await sb.rpc(f);if(error||!data)break}}})();
   if(!RUNS.length){show('app');$('kpis').innerHTML='<div class="kpi" style="grid-column:1/-1"><b>Keine Läufe sichtbar</b><span>Falsches Konto oder noch keine Daten.</span></div>';return}
   renderApp();show('app');
@@ -205,7 +216,7 @@ function renderApp(){
   const cur=weeks[weeks.length-1][1],prev=weeks[weeks.length-2][1];
   $('kpis').innerHTML=[[cur.toFixed(1)+' km','Diese Woche'],[prev.toFixed(1)+' km','Vorwoche'],[RUNS.filter(r=>dayKey(r.start_time).slice(0,4)===dayKey(new Date()).slice(0,4)).length,'Läufe '+dayKey(new Date()).slice(0,4)]].map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   WEEKKEYS=weeks.map(w=>w[0]);renderZones();if(!G)loadGoal();
-  renderGoals(weeks);renderCurve(weeks);renderBadges();
+  renderGoals(weeks);renderCurve(weeks);loadPlan();
   const months=[...new Set(RUNS.map(r=>monKey(r.start_time)))];
   $('mon').innerHTML='<option value="">Alle Monate</option>'+months.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');$('mon').value=months[0];$('q').oninput=renderList;$('dist').onchange=renderList;
   $('mon').onchange=renderList;renderList();
@@ -237,15 +248,6 @@ function renderCurve(weeks){
   const labels=[0,Math.floor(n/2),n-1].map(i=>`<text x="${X(i)}" y="${H+22}" fill="var(--mut)" font-size="16" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${w[i][0].slice(8)}.${w[i][0].slice(5,7)}.</text>`).join('');
   $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${H+30}">${band}${area}<polyline fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/><line x1="${X(n-2)}" y1="${Y(w[n-2][1])}" x2="${X(li)}" y2="${Y(w[li][1])}" stroke="var(--warm)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>${full.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x[1])}" r="5" fill="var(--acc)"/>`).join('')}<circle cx="${X(li)}" cy="${Y(w[li][1])}" r="9" fill="var(--warm)" stroke="var(--card)" stroke-width="4"/>${labels}</svg>`;
 }
-function renderBadges(){
-  if(!RUNS.length)return;
-  const wk={};for(const r of RUNS){const d=new Date(dayKey(r.start_time)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));const k=d.toISOString().slice(0,10);wk[k]=(wk[k]||0)+r.distance_m/1000}
-  const best=Math.max(...Object.values(wk)),yk=yearKm(),longest=RUNS.reduce((a,r)=>r.distance_m>a.distance_m?r:a,RUNS[0]);
-  const full=WEEKKEYS.slice(-13,-1).filter(k=>(wk[k]||0)>=GOALS.lo).length;
-  const b=[[yk>=GOALS.y,yk>=GOALS.y?'Jahresziel '+de(GOALS.y)+' km':'Jahresziel '+Math.round(yk/GOALS.y*100)+' %'],[true,'Längster Lauf '+fmtKm(longest.distance_m).replace('.',',')+' km'],[true,'Stärkste Woche '+Math.round(best)+' km'],[full>0,full+' von 12 Wochen im Band']];
-  if(G&&G.length){const m=G.reduce((a,p)=>p.sec<a.sec?p:a,G[0]);b.push([true,'Beste 5 km '+Math.floor(m.sec/60)+':'+String(Math.round(m.sec%60)).padStart(2,'0')])}
-  $('badges').innerHTML=b.map(([ok,t])=>`<span class="${ok?'':'off'}">${esc(t)}</span>`).join('');
-}
 function saveGoals(){const lo=+$('g1').value,hi=+$('g2').value,y=+$('g3').value;if(!(lo>0&&hi>=lo&&y>0)){toast('Ungültig: „bis“ muss mindestens „von“ sein.');return}GOALS={lo,hi,y};try{localStorage.setItem('goals',JSON.stringify(GOALS))}catch(e){}if(RUNS.length)renderApp()}
 $('g1').onchange=$('g2').onchange=$('g3').onchange=saveGoals;
 function renderForm(){
@@ -263,7 +265,7 @@ async function loadGoal(){
   if(error){$('goalsum').textContent='Fehler: '+error.message;return}
   const byId=Object.fromEntries(RUNS.map(r=>[r.id,r]));
   G=(data||[]).map(b=>({...b,run:byId[b.run_id]})).filter(b=>b.run&&b.avg_hr&&b.alt_range<=40).map(b=>({t:new Date(b.run.start_time),sec:b.sec,hr:b.avg_hr,title:b.run.title})).sort((a,b)=>a.t-b.t);
-  renderGoal();renderBadges();
+  renderGoal();
 }
 function renderGoal(){
   if(!G)return;renderForm();
@@ -312,7 +314,7 @@ function renderList(){
     if(q&&!(r.title.toLowerCase().includes(q)||dayKey(r.start_time).includes(q)||day(r.start_time).toLowerCase().includes(q)))return false;
     return true};
   const rows=RUNS.filter(ok),show=rows.slice(0,60);
-  $('list').innerHTML=show.map(r=>`<div class="run" data-id="${esc(r.id)}"><div class="t">${ampel(r)}${esc(r.title)}</div><div class="m">${esc(day(r.start_time))} · ${fmtKm(r.distance_m)} km · ${fmtT(r.duration_s)} · ${fmtPace(r.duration_s/(r.distance_m/1000))} /km${r.avg_hr?' · Ø '+Math.round(r.avg_hr)+' bpm':''}</div></div>`).join('')||'<div class="m">Keine Läufe.</div>';
+  $('list').innerHTML='<div class="tbl"><div class="r hd"><span>Datum</span><span>Titel</span><span class="n">km</span><span class="n">/km</span><span class="n">HF</span></div>'+(show.map(r=>`<div class="run r" data-id="${esc(r.id)}"><span>${ampel(r)||'<span class="dot"></span>'}${esc(new Date(r.start_time).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',day:'2-digit',month:'2-digit'}))}</span><span class="t" style="font-weight:600">${esc(r.title)}</span><span class="n">${(r.distance_m/1000).toFixed(1)}</span><span class="n">${fmtPace(r.duration_s/(r.distance_m/1000))}</span><span class="n">${r.avg_hr?Math.round(r.avg_hr):'–'}</span></div>`).join('')||'<div class="m">Keine Läufe.</div>')+'</div>';
   if(rows.length>show.length)$('list').insertAdjacentHTML('beforeend',`<div class="m" style="padding-top:8px">${rows.length-show.length} weitere, Suche oder Filter eingrenzen.</div>`);
   for(const el of $('list').querySelectorAll('.run'))el.onclick=()=>openRun(el.dataset.id);
 }
@@ -325,7 +327,7 @@ function renderKpis(r,sum){
 }
 async function openRun(id){
   const r=RUNS.find(x=>x.id===id);if(!r)return;
-  show('detail');window.scrollTo(0,0);
+  show('detail');window.scrollTo(0,0);CUR=id;renderFb(r);
   $('dt').textContent=r.title;$('dsub').textContent=loc(r.start_time);
   renderKpis(r,null);
   for(const c of['c_alt','c_hr','c_pace','c_map'])$(c).innerHTML='<span class="tag">lädt …</span>';
@@ -352,11 +354,66 @@ async function openRun(id){
   $('c_alt').innerHTML=line(P,'alt','var(--alt)',T,v=>Math.round(v),true);
   $('c_hr').innerHTML=line(P,'hr','var(--hrl)',T,v=>Math.round(v));
   $('c_pace').innerHTML=line(P.map(p=>({t:p.t,pace:p.sp&&p.sp>0.8?1000/p.sp:null})),'pace','var(--ok)',T,fmtPace,false,true);
-  $('c_map').innerHTML=map(P);
+  drawMap(P);
   attachTip('c_alt',P,'alt',v=>Math.round(v)+' m',T);attachTip('c_hr',P,'hr',v=>Math.round(v)+' bpm',T);
   attachTip('c_pace',P.map(p=>({t:p.t,pace:p.sp&&p.sp>0.8?1000/p.sp:null})),'pace',v=>fmtPace(v)+' /km',T);
   $('dnote').textContent=note;
 }
+let CUR=null,FB={},LMAP=null;
+function drawMap(P){
+  const g=P.filter(p=>p.lat!=null&&p.lon!=null),el=$('c_map');
+  if(LMAP){try{LMAP.remove()}catch(e){}LMAP=null}
+  if(g.length<2){el.innerHTML='<span class="tag">Kein GPS.</span>';return}
+  if(typeof L==='undefined'){el.innerHTML=map(P);return}
+  el.innerHTML='<div class="lm" id="lm"></div>';
+  try{
+    LMAP=L.map('lm',{zoomControl:true,attributionControl:true,scrollWheelZoom:false});
+    const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(LMAP);
+    if(matchMedia('(prefers-color-scheme: dark)').matches)$('lm').classList.add('dark-tiles');
+    const ll=g.map(p=>[p.lat,p.lon]),col=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#0a7fd0';
+    L.polyline(ll,{color:col,weight:5,opacity:.9,lineCap:'round'}).addTo(LMAP);
+    L.circleMarker(ll[0],{radius:7,color:'#fff',weight:3,fillColor:'#2ecc71',fillOpacity:1}).addTo(LMAP);
+    L.circleMarker(ll[ll.length-1],{radius:7,color:'#fff',weight:3,fillColor:'#ffb454',fillOpacity:1}).addTo(LMAP);
+    LMAP.fitBounds(ll,{padding:[18,18]});
+    tl.on('tileerror',()=>{$('c_map').dataset.tile='err'});
+  }catch(e){el.innerHTML=map(P)}
+}
+function step(d){const i=RUNS.findIndex(x=>x.id===CUR),n=RUNS[i+d];if(n)openRun(n.id);else toast(d>0?'Das ist der älteste Lauf.':'Das ist der neueste Lauf.')}
+$('prevb').onclick=()=>step(1);$('nextb').onclick=()=>step(-1);
+(()=>{let sx=0,sy=0,ok=false;const d=$('detail');
+  d.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=!e.target.closest('#c_map,svg,input,textarea')},{passive:true});
+  d.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))step(dx>0?1:-1)},{passive:true});
+})();
+const RPE_HINT={1:'sehr leicht',2:'sehr leicht',3:'locker, ganze Sätze gehen problemlos',4:'locker, ganze Sätze gehen problemlos',5:'angenehm fordernd, Sätze gehen noch',6:'Schwelle kontrolliert, nur kurze Sätze',7:'Schwelle hart, nur einzelne Wörter',8:'sehr hart, kaum Wörter, nicht lange durchzuhalten',9:'Zeitlauf-Ende',10:'Maximum'};
+function renderFb(r){
+  const f=FB[r.id]||{},el=$('fbcard');
+  el.innerHTML=`<h2>Wie war's?</h2><div class="tag">Anstrengung (RPE)</div><div class="chips" id="rpec">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-v="${v}" class="${f.rpe===v?'on':''}">${v}</button>`).join('')}</div><div class="tag" id="rpeh">${f.rpe?esc(RPE_HINT[f.rpe]):'3–4 locker · 5 angenehm fordernd · 6 Schwelle kontrolliert · 7 Schwelle hart · 8 sehr hart · 9 Zeitlauf-Ende · 10 Maximum'}</div><div class="tag" style="margin-top:10px">Beine</div><div class="chips" id="legc">${['frisch','leicht müde','schwer','Muskelkater'].map(v=>`<button data-v="${v}" class="${f.legs===v?'on':''}">${v}</button>`).join('')}</div>`;
+  const save=async(patch)=>{const cur={...(FB[r.id]||{run_id:r.id}),...patch};const {error}=await sb.from('run_feedback').upsert({run_id:r.id,rpe:cur.rpe??null,legs:cur.legs??null,updated_at:new Date().toISOString()},{onConflict:'run_id'});if(error){toast('Speichern fehlgeschlagen: '+error.message);return}FB[r.id]=cur;renderFb(r)};
+  for(const b of el.querySelectorAll('#rpec button'))b.onclick=()=>save({rpe:+b.dataset.v});
+  for(const b of el.querySelectorAll('#legc button'))b.onclick=()=>save({legs:b.dataset.v});
+}
+let PLAN=[];
+async function loadPlan(){
+  const today=dayKey(new Date());
+  const {data,error}=await sb.from('plan_items').select('id,plan_date,title,detail,status').gte('plan_date',today).eq('status','geplant').order('plan_date',{ascending:true}).limit(4);
+  if(error){$('planlist').innerHTML='<span class="tag">Plan nicht ladbar.</span>';return}
+  PLAN=data||[];renderPlan();
+}
+function renderPlan(){
+  const dl=d=>new Date(d+'T12:00:00').toLocaleDateString('de-AT',{weekday:'short',day:'2-digit',month:'2-digit'});
+  $('planlist').innerHTML=PLAN.length?PLAN.map((p,i)=>`<div class="pl"><b>${esc(dl(p.plan_date))} · ${esc(p.title)}</b>${p.detail?`<span>${esc(p.detail)}</span>`:''}<div style="margin-top:6px"><button class="ghost" data-e="${i}">Ändern</button></div></div>`).join(''):'<span class="tag">Noch nichts geplant.</span>';
+  for(const b of $('planlist').querySelectorAll('[data-e]'))b.onclick=()=>planForm(PLAN[+b.dataset.e]);
+}
+function planForm(p){
+  const f=$('planform');f.classList.remove('hidden');
+  f.innerHTML=`<label>Datum<input id="pf_d" type="date" value="${esc(p?p.plan_date:dayKey(new Date()))}"></label><label>Titel<input id="pf_t" type="text" maxlength="80" value="${esc(p?p.title:'')}" placeholder="z. B. Lockerer Lauf 10 km"></label><label>Details<textarea id="pf_x" maxlength="400">${esc(p&&p.detail||'')}</textarea></label><div class="zset"><button id="pf_s">Speichern</button>${p?'<button class="ghost" id="pf_e" style="width:auto">Erledigt</button><button class="ghost" id="pf_c" style="width:auto">Entfällt</button>':''}<button class="ghost" id="pf_a" style="width:auto">Abbrechen</button></div>`;
+  const done=async st=>{const row={plan_date:$('pf_d').value,title:$('pf_t').value.trim(),detail:$('pf_x').value.trim()||null,status:st||'geplant',updated_at:new Date().toISOString(),updated_by:'app'};
+    if(!row.title||!row.plan_date){toast('Datum und Titel nötig.');return}
+    const {error}=p?await sb.from('plan_items').update(row).eq('id',p.id):await sb.from('plan_items').insert(row);
+    if(error){toast('Speichern fehlgeschlagen: '+error.message);return}f.classList.add('hidden');loadPlan()};
+  $('pf_s').onclick=()=>done();if(p){$('pf_e').onclick=()=>done('erledigt');$('pf_c').onclick=()=>done('entfällt')}$('pf_a').onclick=()=>f.classList.add('hidden');
+}
+$('plannew').onclick=()=>planForm(null);
 async function loadSame(r){
   $('same').classList.add('hidden');$('rn').value='';$('rname').textContent='';
   const {data,error}=await sb.rpc('similar_runs',{p_run:r.id});
