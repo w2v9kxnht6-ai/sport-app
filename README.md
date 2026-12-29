@@ -1,3 +1,15 @@
 # sport-app
 
-Privates Lauf-Dashboard (Login erforderlich). Keine Lauf- oder Routendaten im Repo.
+Privates Lauf-Dashboard (Login erforderlich). Backend: Supabase-Projekt `sport`, Daten aus RunGap (Webhook) und Apple Health. **Keine Lauf- oder Routendaten im Repo.**
+
+- `index.html`: App in einer Datei, Anmeldung über Supabase Auth, Zugriff nur für das Konto des Besitzers (RLS-Policy).
+- `vendor/`: supabase-js lokal eingebunden (Version und Prüfsumme in `vendor/README.txt`).
+- `sw.js`, `manifest.webmanifest`: Home-Symbol und Offline-Hülle.
+- `.github/workflows/keepalive.yml`: tägliche Abfrage, damit das Gratis-Projekt nicht pausiert.
+
+## Test
+`node tests/app-test.mjs` prüft die App mit erfundenen Testdaten und nachgebauter Datenbank (Playwright, ohne Netz). Chrome-Pfad optional über `CHROME=/pfad/zu/chrome`.
+
+## Bewusst nicht umgesetzt
+- Strava-Titel oder andere Strava-API-Daten speichern (Strava-API-Regeln).
+- Prognose der Rennzeit: aus den vorhandenen Daten nicht belastbar.

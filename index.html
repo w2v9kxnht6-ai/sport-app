@@ -38,6 +38,7 @@ svg{width:100%;max-width:100%;height:auto;display:block}
 .hidden{display:none}
 .tag{color:var(--mut);font-size:12px}
 #dsub{text-align:right}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;max-width:90%;z-index:9;display:none}
 .tip{position:absolute;top:-6px;right:0;background:var(--pill);padding:2px 8px;border-radius:8px;font-size:12px;display:none;pointer-events:none}
 .last{cursor:pointer}.last .t{font-size:17px;font-weight:700}.last .m{color:var(--mut);margin-top:2px}
 .zset{display:flex;gap:10px;margin:10px 0 6px}.zset label{flex:1;margin:0}.zset input{margin-top:4px;width:100%;min-width:0;max-width:100%}
@@ -83,7 +84,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
   <div class="card"><div class="row"><h2 style="margin:0">Alle Läufe</h2>
     <select id="mon" style="width:auto"></select></div>
     <div class="zset"><input id="q" type="search" placeholder="Suche: Titel, Datum (z. B. 2026-11)"><select id="dist"><option value="">Alle Längen</option><option value="0-8">bis 8 km</option><option value="8-12">8–12 km</option><option value="12-16">12–16 km</option><option value="16-99">ab 16 km</option><option value="trail">Trail (≥ 25 hm/km)</option></select></div>
-    <div id="list"></div></div>
+    <div id="list"></div><div style="margin-top:10px"><button class="ghost" id="csv">Alle Läufe als CSV</button></div></div>
 </div>
 
 <div id="detail" class="hidden">
@@ -103,6 +104,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
 </div>
 
 </div>
+<div class="toast" id="toast" role="status"></div>
+<div class="tag" id="ver" style="text-align:center;padding:0 0 18px"></div>
 <script src="vendor/supabase-js-2.121.0.js"></script>
 <script>
 const SB_URL='https://kwtnquorbsyvjelndrce.supabase.co';
@@ -110,7 +113,9 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let RUNS=[],WEEKKEYS=[];
+const APP_VERSION='2026-12-29.3';
+let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES=(()=>{try{const z=JSON.parse(localStorage.getItem('zones'));if(z&&z.e>0&&z.m>z.e)return z}catch(e){}return{e:138,m:151}})();
 
 function show(which){for(const k of['login','app','detail','recover'])$(k).classList.toggle('hidden',k!==which)}
@@ -141,9 +146,22 @@ $('npb').onclick=async()=>{
   $('np').value='';history.replaceState(null,'',location.pathname);start();
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.getElementById('ver').textContent='Version '+APP_VERSION;
+async function checkVersion(){
+  try{const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/APP_VERSION='([^']+)'/);
+    if(m&&m[1]!==APP_VERSION){toast('Neue Version '+m[1]+' verfügbar. Seite neu laden.');document.getElementById('ver').innerHTML='Version '+APP_VERSION+' · <a href="#" id="relo" style="color:var(--acc)">Neu laden</a>';document.getElementById('relo').onclick=async e=>{e.preventDefault();try{for(const k of await caches.keys())await caches.delete(k)}catch(x){}location.reload()}}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LASTLOAD&&Date.now()-LASTLOAD>60000){checkVersion();if(!$('app').classList.contains('hidden'))start()}});
+checkVersion();
+function exportCsv(){
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['Datum','Titel','km','Zeit_s','Pace_s_km','Ø HF','Max HF','Höhenmeter']].concat(RUNS.map(r=>[dayKey(r.start_time),r.title,(r.distance_m/1000).toFixed(2),Math.round(r.duration_s),Math.round(r.duration_s/(r.distance_m/1000)),r.avg_hr?Math.round(r.avg_hr):'',r.max_hr?Math.round(r.max_hr):'',r.elevation_gain!=null?Math.round(r.elevation_gain):'']));
+  const csv='\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n'),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='laeufe-'+dayKey(new Date())+'.csv';document.body.appendChild(a);a.click();a.remove();toast(RUNS.length+' Läufe exportiert');
+}
 $('out').onclick=async()=>{await sb.auth.signOut();RUNS=[];show('login')};
 $('back').onclick=()=>show('app');
-$('z1').onchange=saveZones;$('z2').onchange=saveZones;
+$('csv').onclick=exportCsv;$('z1').onchange=saveZones;$('z2').onchange=saveZones;
 
 async function start(){
   if(location.hash.includes('type=recovery'))return;
@@ -152,10 +170,10 @@ async function start(){
   let all=[],from=0;
   for(;;){
     const {data,error}=await sb.from('runs').select('id,title,start_time,distance_m,duration_s,avg_hr,max_hr,elevation_gain,avg_speed,n_samples,has_detail').order('start_time',{ascending:false}).range(from,from+999);
-    if(error){alert('Fehler beim Laden: '+error.message);break}
+    if(error){toast('Fehler beim Laden: '+error.message);break}
     all=all.concat(data);if(data.length<1000)break;from+=1000;
   }
-  RUNS=all;
+  RUNS=all;LASTLOAD=Date.now();
   (async()=>{for(const f of['refresh_run_summaries','refresh_route_sigs']){for(let i=0;i<15;i++){const {data,error}=await sb.rpc(f);if(error||!data)break}}})();
   if(!RUNS.length){show('app');$('kpis').innerHTML='<div class="kpi" style="grid-column:1/-1"><b>Keine Läufe sichtbar</b><span>Falsches Konto oder noch keine Daten.</span></div>';return}
   renderApp();show('app');
