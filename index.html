@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Läufe">
 <title>Lauf-Dashboard</title>
 <style>
-:root{--bg:#0f1115;--card:#181b22;--line:#262b35;--tx:#e8eaf0;--mut:#8b93a5;--acc:#4cc2ff;--hr:#ff6b6b;--ok:#6bd68a;--alt:#b69cff;--inp:#10131a;--pill:#2a2f3b;--mid:#ffc861}
-@media (prefers-color-scheme: light){:root{--bg:#f4f5f8;--card:#ffffff;--line:#e2e5ec;--tx:#14171c;--mut:#5b6475;--acc:#0a7fd0;--hr:#d93636;--ok:#1b8f4e;--alt:#6d4fe0;--inp:#f4f5f8;--pill:#e9ecf2;--mid:#e0a100}}
+:root{--bg:#0f1115;--card:#181b22;--line:#262b35;--tx:#e8eaf0;--mut:#8b93a5;--acc:#4cc2ff;--hr:#ff6b6b;--ok:#6bd68a;--alt:#b69cff;--inp:#10131a;--pill:#2a2f3b;--mid:#ffc861;--hrl:#ff7aa8}
+@media (prefers-color-scheme: light){:root{--bg:#f4f5f8;--card:#ffffff;--line:#e2e5ec;--tx:#14171c;--mut:#5b6475;--acc:#0a7fd0;--hr:#d93636;--ok:#1b8f4e;--alt:#6d4fe0;--inp:#f4f5f8;--pill:#e9ecf2;--mid:#b07800;--hrl:#c2255c}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 html,body{max-width:100%;overflow-x:hidden}
@@ -38,6 +38,8 @@ svg{width:100%;max-width:100%;height:auto;display:block}
 .hidden{display:none}
 .tag{color:var(--mut);font-size:12px}
 #dsub{text-align:right}
+.tip{position:absolute;top:-6px;right:0;background:var(--pill);padding:2px 8px;border-radius:8px;font-size:12px;display:none;pointer-events:none}
+.last{cursor:pointer}.last .t{font-size:17px;font-weight:700}.last .m{color:var(--mut);margin-top:2px}
 .zset{display:flex;gap:10px;margin:10px 0 6px}.zset label{flex:1;margin:0}.zset input{margin-top:4px;width:100%;min-width:0;max-width:100%}
 input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -65,6 +67,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
 
 <div id="app" class="hidden">
   <div class="row"><h1>Läufe</h1><button class="ghost" id="out">Abmelden</button></div>
+  <div class="card last hidden" id="lastrun" style="margin-bottom:12px"></div>
   <div class="kpis" id="kpis"></div>
   <div class="card" style="margin-top:12px"><h2>Kilometer pro Woche (letzte 16 Wochen)</h2><div id="weeks"></div></div>
   <div class="card"><h2>Intensität pro Woche<span class="pill">vorläufig</span></h2>
@@ -100,7 +103,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
 </div>
 
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vendor/supabase-js-2.121.0.js"></script>
 <script>
 const SB_URL='https://kwtnquorbsyvjelndrce.supabase.co';
 const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by design; Schutz = Login + RLS
@@ -166,11 +169,12 @@ function renderApp(){
   for(const r of RUNS){const d=new Date(dayKey(r.start_time)+'T12:00:00Z');const dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);const k=d.toISOString().slice(0,10);wk[k]=(wk[k]||0)+r.distance_m/1000}
   const last=new Date(dayKey(RUNS[0].start_time)+'T12:00:00Z');last.setUTCDate(last.getUTCDate()-((last.getUTCDay()+6)%7));
   const weeks=[];for(let i=15;i>=0;i--){const d=new Date(last);d.setUTCDate(d.getUTCDate()-7*i);const k=d.toISOString().slice(0,10);weeks.push([k,wk[k]||0])}
+  const L=RUNS[0],lr=$('lastrun');lr.innerHTML=`<h2>Letzter Lauf</h2><div class="t">${esc(L.title)}</div><div class="m">${esc(day(L.start_time))} · ${fmtKm(L.distance_m)} km · ${fmtT(L.duration_s)} · ${fmtPace(L.duration_s/(L.distance_m/1000))} /km${L.avg_hr?' · Ø '+Math.round(L.avg_hr)+' bpm':''}</div>`;lr.classList.remove('hidden');lr.onclick=()=>openRun(L.id);
   const cur=weeks[weeks.length-1][1],prev=weeks[weeks.length-2][1];
   $('kpis').innerHTML=[[cur.toFixed(1)+' km','Diese Woche'],[prev.toFixed(1)+' km','Vorwoche'],[RUNS.length,'Läufe 2026']].map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   WEEKKEYS=weeks.map(w=>w[0]);renderZones();if(!G)loadGoal();
   const mx=Math.max(...weeks.map(w=>w[1]),1)*1.12,W=700,H=170,bw=W/weeks.length;
-  $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${H+22}">`+weeks.map(([k,v],i)=>{const h=v/mx*H;return `<rect x="${i*bw+3}" y="${H-h}" width="${bw-6}" height="${h}" rx="3" fill="var(--acc)"/><text x="${i*bw+bw/2}" y="${H-h-3}" fill="var(--mut)" font-size="11" text-anchor="middle">${v?Math.round(v):''}</text><text x="${i*bw+bw/2}" y="${H+16}" fill="var(--mut)" font-size="10" text-anchor="middle">${k.slice(8)}.${k.slice(5,7)}</text>`}).join('')+'</svg>';
+  $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${H+22}">`+weeks.map(([k,v],i)=>{const h=v/mx*H;return `<rect x="${i*bw+3}" y="${H-h}" width="${bw-6}" height="${h}" rx="3" fill="var(--acc)" opacity="${i===weeks.length-1?1:.55}"/><text x="${i*bw+bw/2}" y="${H-h-3}" fill="var(--mut)" font-size="11" text-anchor="middle">${v?Math.round(v):''}</text><text x="${i*bw+bw/2}" y="${H+16}" fill="var(--mut)" font-size="10" text-anchor="middle">${k.slice(8)}.${k.slice(5,7)}</text>`}).join('')+'</svg>';
   const months=[...new Set(RUNS.map(r=>monKey(r.start_time)))];
   $('mon').innerHTML='<option value="">Alle Monate</option>'+months.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');$('mon').value=months[0];$('q').oninput=renderList;$('dist').onchange=renderList;
   $('mon').onchange=renderList;renderList();
@@ -269,9 +273,11 @@ async function openRun(id){
     T=S[S.length-1].t||1;note=S.length+' Messpunkte, dargestellt mit '+N+'. Zeitachse = Laufzeit.';
   }
   $('c_alt').innerHTML=line(P,'alt','var(--alt)',T,v=>Math.round(v),true);
-  $('c_hr').innerHTML=line(P,'hr','var(--hr)',T,v=>Math.round(v));
+  $('c_hr').innerHTML=line(P,'hr','var(--hrl)',T,v=>Math.round(v));
   $('c_pace').innerHTML=line(P.map(p=>({t:p.t,pace:p.sp&&p.sp>0.8?1000/p.sp:null})),'pace','var(--ok)',T,fmtPace,false,true);
   $('c_map').innerHTML=map(P);
+  attachTip('c_alt',P,'alt',v=>Math.round(v)+' m',T);attachTip('c_hr',P,'hr',v=>Math.round(v)+' bpm',T);
+  attachTip('c_pace',P.map(p=>({t:p.t,pace:p.sp&&p.sp>0.8?1000/p.sp:null})),'pace',v=>fmtPace(v)+' /km',T);
   $('dnote').textContent=note;
 }
 async function loadSame(r){
@@ -290,6 +296,16 @@ async function loadSame(r){
   $('rname').textContent=name||(rows.length+' weitere');$('rn').value=name;
   $('rnb').onclick=async()=>{const {error}=await sb.rpc('name_route',{p_run:r.id,p_name:$('rn').value});$('rname').textContent=error?'Fehler':($('rn').value.trim()||rows.length+' weitere')};
   $('same').classList.remove('hidden');
+}
+function attachTip(id,P,key,fmt,T){
+  const el=$(id),svg=el.querySelector('svg');if(!svg)return;
+  const pts=P.filter(p=>p[key]!=null).map(p=>({t:p.t,v:p[key]}));if(pts.length<2)return;
+  el.style.position='relative';let tip=el.querySelector('.tip');if(!tip){tip=document.createElement('div');tip.className='tip';el.appendChild(tip)}
+  const cur=document.createElementNS('http://www.w3.org/2000/svg','line');cur.setAttribute('y1',0);cur.setAttribute('y2',170);cur.setAttribute('stroke','var(--mut)');cur.style.display='none';svg.appendChild(cur);
+  const mv=e=>{const r=svg.getBoundingClientRect(),x=Math.min(Math.max((e.clientX-r.left)/r.width,0),1),t=x*T;let b=pts[0];for(const p of pts)if(Math.abs(p.t-t)<Math.abs(b.t-t))b=p;
+    cur.setAttribute('x1',b.t/T*700);cur.setAttribute('x2',b.t/T*700);cur.style.display='';tip.textContent=fmtT(b.t)+' · '+fmt(b.v);tip.style.display='block'};
+  svg.style.touchAction='pan-y';svg.addEventListener('pointerdown',mv);svg.addEventListener('pointermove',mv);
+  svg.addEventListener('pointerleave',()=>{cur.style.display='none';tip.style.display='none'});
 }
 function line(P,key,col,T,fmt,area,invert){
   const ok=P.filter(p=>p[key]!=null);if(ok.length<2)return '<span class="tag">Keine Daten.</span>';
