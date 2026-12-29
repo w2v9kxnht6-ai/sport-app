@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1115">
+<title>Lauf-Dashboard</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#262b35;--tx:#e8eaf0;--mut:#8b93a5;--acc:#4cc2ff;--hr:#ff6b6b;--ok:#6bd68a;--alt:#b69cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:6px 0 12px}h2{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.kpi b{display:block;font-size:20px}.kpi span{color:var(--mut);font-size:12px}
+input,button,select{font:inherit;color:var(--tx);background:#10131a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+button{background:var(--acc);color:#04111a;border:0;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);width:auto;padding:6px 12px}
+label{display:block;margin:8px 0 4px;color:var(--mut);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.run{padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.run:first-child{border-top:0}.run .t{font-weight:600}.run .m{color:var(--mut);font-size:13px}
+.err{color:var(--hr);margin-top:8px;min-height:1.2em}
+svg{width:100%;height:auto;display:block}
+.hidden{display:none}
+.tag{color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="login" class="card hidden">
+  <h1>Lauf-Dashboard</h1>
+  <label for="em">E-Mail</label><input id="em" type="email" autocomplete="username">
+  <label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password">
+  <div style="margin-top:12px"><button id="go">Anmelden</button></div>
+  <div class="err" id="lerr"></div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="row"><h1>Läufe</h1><button class="ghost" id="out">Abmelden</button></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card" style="margin-top:12px"><h2>Kilometer pro Woche (letzte 16 Wochen)</h2><div id="weeks"></div></div>
+  <div class="card"><div class="row"><h2 style="margin:0">Alle Läufe</h2>
+    <select id="mon" style="width:auto"></select></div>
+    <div id="list"></div></div>
+</div>
+
+<div id="detail" class="hidden">
+  <div class="row"><button class="ghost" id="back">← Zurück</button><span class="tag" id="dsub"></span></div>
+  <h1 id="dt" style="margin-top:10px"></h1>
+  <div class="kpis" id="dk"></div>
+  <div class="card" style="margin-top:12px"><h2>Höhe (m)</h2><div id="c_alt"></div></div>
+  <div class="card"><h2>Herzfrequenz (bpm)</h2><div id="c_hr"></div></div>
+  <div class="card"><h2>Pace (min/km, geglättet)</h2><div id="c_pace"></div></div>
+  <div class="card"><h2>Streckenform</h2><div id="c_map"></div></div>
+  <div class="tag" id="dnote"></div>
+</div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL='https://kwtnquorbsyvjelndrce.supabase.co';
+const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by design; Schutz = Login + RLS
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let RUNS=[];
+
+function show(which){for(const k of['login','app','detail'])$(k).classList.toggle('hidden',k!==which)}
+const fmtKm=m=>(m/1000).toFixed(2);
+const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const fmtPace=sec=>isFinite(sec)&&sec>0?Math.floor(sec/60)+':'+String(Math.round(sec%60)).padStart(2,'0'):'–';
+const loc=d=>new Date(d).toLocaleString('de-AT',{timeZone:'Europe/Vienna'});
+const day=d=>new Date(d).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+const monKey=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Vienna'}).slice(0,7);
+const dayKey=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Vienna'});
+
+$('go').onclick=async()=>{
+  $('lerr').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  if(error){$('lerr').textContent='Anmeldung fehlgeschlagen.';return}
+  start();
+};
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('out').onclick=async()=>{await sb.auth.signOut();RUNS=[];show('login')};
+$('back').onclick=()=>show('app');
+
+async function start(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){show('login');return}
+  let all=[],from=0;
+  for(;;){
+    const {data,error}=await sb.from('runs').select('id,title,start_time,distance_m,duration_s,avg_hr,max_hr,elevation_gain,avg_speed,n_samples,has_detail').order('start_time',{ascending:false}).range(from,from+999);
+    if(error){alert('Fehler beim Laden: '+error.message);break}
+    all=all.concat(data);if(data.length<1000)break;from+=1000;
+  }
+  RUNS=all;
+  if(!RUNS.length){show('app');$('kpis').innerHTML='<div class="kpi" style="grid-column:1/-1"><b>Keine Läufe sichtbar</b><span>Falsches Konto oder noch keine Daten.</span></div>';return}
+  renderApp();show('app');
+}
+
+function renderApp(){
+  const km=RUNS.reduce((a,r)=>a+r.distance_m,0)/1000, secs=RUNS.reduce((a,r)=>a+r.duration_s,0);
+  $('kpis').innerHTML=[[RUNS.length,'Läufe'],[km.toFixed(0)+' km','Gesamt'],[(secs/3600).toFixed(0)+' h','Laufzeit']].map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  // Wochen-km (Montag-basiert, Europe/Vienna-Tag)
+  const wk={};
+  for(const r of RUNS){const d=new Date(dayKey(r.start_time)+'T12:00:00Z');const dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);const k=d.toISOString().slice(0,10);wk[k]=(wk[k]||0)+r.distance_m/1000}
+  const last=new Date(dayKey(RUNS[0].start_time)+'T12:00:00Z');last.setUTCDate(last.getUTCDate()-((last.getUTCDay()+6)%7));
+  const weeks=[];for(let i=15;i>=0;i--){const d=new Date(last);d.setUTCDate(d.getUTCDate()-7*i);const k=d.toISOString().slice(0,10);weeks.push([k,wk[k]||0])}
+  const mx=Math.max(...weeks.map(w=>w[1]),1),W=700,H=170,bw=W/weeks.length;
+  $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${H+22}">`+weeks.map(([k,v],i)=>{const h=v/mx*H;return `<rect x="${i*bw+3}" y="${H-h}" width="${bw-6}" height="${h}" rx="3" fill="var(--acc)"/><text x="${i*bw+bw/2}" y="${H-h-3}" fill="var(--mut)" font-size="11" text-anchor="middle">${v?Math.round(v):''}</text><text x="${i*bw+bw/2}" y="${H+16}" fill="var(--mut)" font-size="10" text-anchor="middle">${k.slice(8)}.${k.slice(5,7)}</text>`}).join('')+'</svg>';
+  const months=[...new Set(RUNS.map(r=>monKey(r.start_time)))];
+  $('mon').innerHTML=months.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  $('mon').onchange=renderList;renderList();
+}
+function renderList(){
+  const m=$('mon').value;
+  $('list').innerHTML=RUNS.filter(r=>monKey(r.start_time)===m).map(r=>`<div class="run" data-id="${esc(r.id)}"><div class="t">${esc(r.title)}</div><div class="m">${esc(day(r.start_time))} · ${fmtKm(r.distance_m)} km · ${fmtT(r.duration_s)} · ${fmtPace(r.duration_s/(r.distance_m/1000))} /km${r.avg_hr?' · Ø '+Math.round(r.avg_hr)+' bpm':''}</div></div>`).join('')||'<div class="m">Keine Läufe.</div>';
+  for(const el of $('list').querySelectorAll('.run'))el.onclick=()=>openRun(el.dataset.id);
+}
+
+async function openRun(id){
+  const r=RUNS.find(x=>x.id===id);if(!r)return;
+  show('detail');
+  $('dt').textContent=r.title;$('dsub').textContent=loc(r.start_time);
+  $('dk').innerHTML=[[fmtKm(r.distance_m)+' km','Distanz'],[fmtT(r.duration_s),'Zeit'],[fmtPace(r.duration_s/(r.distance_m/1000))+' /km','Ø Pace'],[r.avg_hr?Math.round(r.avg_hr):'–','Ø HF'],[r.max_hr?Math.round(r.max_hr):'–','Max HF'],[r.elevation_gain!=null?Math.round(r.elevation_gain)+' m':'–','Höhenmeter']].map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  for(const c of['c_alt','c_hr','c_pace','c_map'])$(c).innerHTML='<span class="tag">lädt …</span>';
+  $('dnote').textContent='';
+  let S=[];
+  for(let a=0;a<(r.n_samples||0);a+=1000){
+    const {data,error}=await sb.from('run_samples').select('t,hr,lat,lon,alt,speed').eq('run_id',id).gte('t',a).lt('t',a+1000).order('t');
+    if(error){$('dnote').textContent='Fehler: '+error.message;break}
+    S=S.concat(data);
+  }
+  if(!S.length){for(const c of['c_alt','c_hr','c_pace','c_map'])$(c).innerHTML='<span class="tag">Keine Messpunkte.</span>';return}
+  const N=Math.min(S.length,500),step=S.length/N,P=[];
+  for(let i=0;i<N;i++){const lo=Math.floor(i*step),hi=Math.max(lo+1,Math.floor((i+1)*step)),seg=S.slice(lo,hi),avg=k=>{const v=seg.map(s=>s[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};P.push({t:seg[0].t,hr:avg('hr'),alt:avg('alt'),sp:avg('speed'),lat:avg('lat'),lon:avg('lon')})}
+  const T=S[S.length-1].t||1;
+  $('c_alt').innerHTML=line(P,'alt','var(--alt)',T,v=>Math.round(v),true);
+  $('c_hr').innerHTML=line(P,'hr','var(--hr)',T,v=>Math.round(v));
+  $('c_pace').innerHTML=line(P.map(p=>({t:p.t,pace:p.sp&&p.sp>0.5?1000/p.sp:null})),'pace','var(--ok)',T,fmtPace,false,true);
+  $('c_map').innerHTML=map(P);
+  $('dnote').textContent=S.length+' Messpunkte, dargestellt mit '+N+'. Zeitachse = Laufzeit.';
+}
+function line(P,key,col,T,fmt,area,invert){
+  const pts=P.filter(p=>p[key]!=null);if(pts.length<2)return '<span class="tag">Keine Daten.</span>';
+  let vs=pts.map(p=>p[key]);
+  if(invert){vs=vs.slice().sort((a,b)=>a-b);var lo=vs[Math.floor(vs.length*0.02)],hi=vs[Math.floor(vs.length*0.98)]}
+  else{var lo=Math.min(...vs),hi=Math.max(...vs)}
+  if(hi===lo){hi=lo+1}
+  const W=700,H=150,X=t=>t/T*W,Y=v=>{const c=Math.min(Math.max(v,lo),hi);const f=(c-lo)/(hi-lo);return invert?f*H:H-f*H};
+  const d=pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p[key]).toFixed(1)).join(' ');
+  const fill=area?`<path d="${d} L${X(pts[pts.length-1].t)} ${H} L${X(pts[0].t)} ${H} Z" fill="${col}" opacity=".15"/>`:'';
+  const top=invert?lo:hi,bot=invert?hi:lo;
+  return `<svg viewBox="0 0 ${W} ${H+18}">${fill}<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/><text x="2" y="11" fill="var(--mut)" font-size="11">${esc(fmt(top))}</text><text x="2" y="${H-3}" fill="var(--mut)" font-size="11">${esc(fmt(bot))}</text><text x="${W}" y="${H+14}" fill="var(--mut)" font-size="11" text-anchor="end">${esc(fmtT(T))}</text></svg>`;
+}
+function map(P){
+  const g=P.filter(p=>p.lat!=null&&p.lon!=null);if(g.length<2)return '<span class="tag">Kein GPS.</span>';
+  const la=g.map(p=>p.lat),lo=g.map(p=>p.lon),mnLa=Math.min(...la),mxLa=Math.max(...la),mnLo=Math.min(...lo),mxLo=Math.max(...lo);
+  const k=Math.cos((mnLa+mxLa)/2*Math.PI/180),w=(mxLo-mnLo)*k||1e-6,h=(mxLa-mnLa)||1e-6,s=Math.min(560/w,300/h),W=w*s+20,H=h*s+20;
+  const d=g.map((p,i)=>(i?'L':'M')+(((p.lon-mnLo)*k*s)+10).toFixed(1)+' '+(((mxLa-p.lat)*s)+10).toFixed(1)).join(' ');
+  const a=g[0],b=g[g.length-1],pt=(p,c)=>`<circle cx="${((p.lon-mnLo)*k*s+10).toFixed(1)}" cy="${((mxLa-p.lat)*s+10).toFixed(1)}" r="5" fill="${c}"/>`;
+  return `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="max-height:340px"><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>${pt(a,'#6bd68a')}${pt(b,'#ff6b6b')}</svg>`;
+}
+sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT')show('login')});
+start();
+</script>
+</body>
+</html>
