@@ -27,7 +27,7 @@ await p.waitForFunction(()=>document.getElementById('lerr').textContent.length>0
 res.wrongPwMsg=await p.textContent('#lerr'); res.stillLogin=await p.isVisible('#login');
 await p.screenshot({path:'/tmp/1_wrongpw.png'});
 await p.fill('#pw','richtig');await p.click('#go');
-await p.waitForSelector('#app:not(.hidden)');await p.waitForSelector('.run');
+await p.waitForSelector('#app:not(.hidden)');await p.waitForSelector('.run');await p.waitForTimeout(500);await p.screenshot({path:'/tmp/home.png',fullPage:true});
 res.lastrun=await p.textContent('#lastrun');res.kpis=await p.$$eval('#kpis .kpi b',e=>e.map(x=>x.textContent));
 res.runCount=res.kpis[2]; res.weekBars=await p.$$eval('#weeks rect',e=>e.length);
 res.firstRows=await p.$$eval('.run .t',e=>e.slice(0,3).map(x=>x.textContent));
