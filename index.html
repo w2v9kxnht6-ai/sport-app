@@ -72,7 +72,7 @@ html[data-look="a"] .card{border:0;border-radius:26px;padding:20px 18px}
 html[data-look="a"] h2{font-size:22px;text-transform:none;letter-spacing:-.01em;color:var(--tx);font-weight:700;margin-bottom:14px}
 html[data-look="a"] h1{font-size:26px}
 html[data-look="a"] .gl .big{font-size:40px;letter-spacing:-.03em}
-html[data-look="a"] .kpi{border:0;border-radius:22px;padding:14px}html[data-look="a"] .kpi b{font-size:26px}
+html[data-look="a"] .kpi{border:0;border-radius:22px;padding:14px}html[data-look="a"] .kpi b{font-size:21px}
 html[data-look="a"] .pb{height:10px}html[data-look="a"] .pb u{background:#fff}
 html[data-look="a"] button{background:var(--acc);color:#fff}html[data-look="a"] button.ghost{background:transparent;color:var(--tx);border:1.5px solid #3a3a3f;border-radius:99px}
 html[data-look="a"] .chips button{background:var(--pill);color:var(--tx)}html[data-look="a"] .chips button.on{background:var(--acc);color:#fff}
@@ -126,7 +126,7 @@ html[data-look="b"] .gl span.big{font-family:'Avenir Next Condensed','Barlow Con
   <div class="card last hidden" id="lastrun" style="margin-bottom:12px"></div>
   <div class="card" id="plan"><h2>Nächster Lauf</h2><div id="planlist"></div><div id="planform" class="hidden"></div><div style="margin-top:8px"><button class="ghost" id="plannew">+ Eintrag</button></div></div>
   <div class="card"><h2>Meine Ziele</h2><div id="goals" style="cursor:pointer"></div>
-    <details id="gdet" style="margin-top:10px"><summary class="tag" style="cursor:pointer">Ziele ändern</summary><div class="zset"><label>Woche von (km)<input id="g1" type="number" inputmode="numeric" min="1" max="300"></label><label>bis (km)<input id="g2" type="number" inputmode="numeric" min="1" max="300"></label><label>Jahr (km)<input id="g3" type="number" inputmode="numeric" min="1" max="20000"></label></div><div class="tag">Wochenband aus dem Winterplan (45 bis 55 km). Strava steht auf 40 km.</div></details></div>
+    <details id="gdet" style="margin-top:10px"><summary class="tag" style="cursor:pointer">Ziele ändern</summary><div class="zset"><label>Woche von (km)<input id="g1" type="number" inputmode="numeric" min="1" max="300"></label><label>bis (km)<input id="g2" type="number" inputmode="numeric" min="1" max="300"></label><label id="g3w"><span id="g3l">Jahresziel (km)</span><input id="g3" type="number" inputmode="numeric" min="1" max="20000"></label></div><div class="tag">Wochenband aus dem Winterplan (45 bis 55 km). Das Jahresziel gilt für das laufende Jahr, frühere Jahre behalten ihres. Gespeichert in der Datenbank, gilt also auch in der Home-App.</div></details></div>
   <div class="kpis" id="kpis"></div>
   <div class="card" style="margin-top:12px"><h2>Kilometer pro Woche (letzte 12 Wochen)</h2><div id="weeks"></div><div class="tag">Orange Punkt = laufende Woche, noch nicht abgeschlossen. Heller Streifen = Wochenband.</div></div>
   <div class="card"><h2>Intensität pro Woche<span class="pill">vorläufig</span></h2>
@@ -178,7 +178,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 (()=>{const q=new URLSearchParams(location.search).get('look');let l=q!==null?q:(localStorage.getItem('look')||'');if(!['a','b'].includes(l))l='';
   const set=v=>{document.documentElement.dataset.look=v;try{localStorage.setItem('look',v)}catch(e){}document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('on',b.dataset.l===v));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='b'?'#ffffff':'#0b0b0c';if(typeof RUNS!=='undefined'&&RUNS.length&&typeof renderApp==='function')renderApp()};
   window.__setLook=set;document.querySelectorAll('#looks button').forEach(b=>b.onclick=()=>set(b.dataset.l));document.documentElement.dataset.look=l;document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('on',b.dataset.l===l))})();
-const APP_VERSION='2026-12-30.4';
+const APP_VERSION='2026-12-30.5';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES=(()=>{try{const z=JSON.parse(localStorage.getItem('zones'));if(z&&z.e>0&&z.m>z.e)return z}catch(e){}return{e:138,m:151}})();
@@ -238,7 +238,7 @@ async function start(){
     if(error){toast('Fehler beim Laden: '+error.message);break}
     all=all.concat(data);if(data.length<1000)break;from+=1000;
   }
-  RUNS=all;LASTLOAD=Date.now();{const {data:f}=await sb.from('run_feedback').select('run_id,rpe,legs');FB=Object.fromEntries((f||[]).map(x=>[x.run_id,x]))}
+  await loadSettings();RUNS=all;LASTLOAD=Date.now();{const {data:f}=await sb.from('run_feedback').select('run_id,rpe,legs');FB=Object.fromEntries((f||[]).map(x=>[x.run_id,x]))}
   (async()=>{for(const f of['refresh_run_summaries','refresh_route_sigs']){for(let i=0;i<15;i++){const {data,error}=await sb.rpc(f);if(error||!data)break}}})();
   if(!RUNS.length){show('app');$('kpis').innerHTML='<div class="kpi" style="grid-column:1/-1"><b>Keine Läufe sichtbar</b><span>Falsches Konto oder noch keine Daten.</span></div>';return}
   renderApp();show('app');
@@ -261,7 +261,9 @@ function renderApp(){
   $('mon').innerHTML='<option value="">Alle Monate</option>'+months.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');$('mon').value=months[0];$('q').oninput=renderList;$('dist').onchange=renderList;
   $('mon').onchange=renderList;renderList();
 }
-let GOALS=(()=>{try{const g=JSON.parse(localStorage.getItem('goals'));if(g&&g.lo>0&&g.hi>=g.lo&&g.y>0)return g}catch(e){}return{lo:45,hi:55,y:2000}})();
+let GOALS={lo:45,hi:55,ys:{2026:2000}};
+function yGoal(y){y=String(y||dayKey(new Date()).slice(0,4));if(GOALS.ys[y])return GOALS.ys[y];const k=Object.keys(GOALS.ys).filter(x=>x<=y).sort().pop()||Object.keys(GOALS.ys).sort().pop();return k?GOALS.ys[k]:2000}
+async function loadSettings(){const {data}=await sb.from('app_settings').select('key,value').eq('key','goals');const v=data&&data[0]&&data[0].value;if(v&&v.lo>0&&v.hi>=v.lo&&v.ys)GOALS={lo:v.lo,hi:v.hi,ys:v.ys}}
 function ampel(r){
   if(!r.avg_hr)return '';const km=r.distance_m/1000;let c;
   if(r.elevation_gain/km>=25||r.avg_hr>ZONES.m)c='n';else if(r.avg_hr<=ZONES.e)c='g';else if(r.avg_hr<=ZONES.e+5)c='y';else c='o';
@@ -269,16 +271,16 @@ function ampel(r){
 const de=n=>Math.round(n).toLocaleString('de-AT');
 function yearKm(){const y=dayKey(new Date()).slice(0,4);return RUNS.filter(r=>dayKey(r.start_time).slice(0,4)===y).reduce((a,r)=>a+r.distance_m,0)/1000}
 function renderGoals(weeks){
-  $('g1').value=GOALS.lo;$('g2').value=GOALS.hi;$('g3').value=GOALS.y;
-  const cur=weeks[weeks.length-1][1],yk=yearKm(),now=new Date(dayKey(new Date())+'T12:00:00Z'),y0=new Date(now.getUTCFullYear()+'-01-01T12:00:00Z'),doy=(now-y0)/86400000+1,soll=GOALS.y*Math.min(1,doy/365);
+  $('g1').value=GOALS.lo;$('g2').value=GOALS.hi;$('g3').value=yGoal();$('g3l').textContent='Jahresziel '+dayKey(new Date()).slice(0,4)+' (km)';
+  const cur=weeks[weeks.length-1][1],yk=yearKm(),now=new Date(dayKey(new Date())+'T12:00:00Z'),y0=new Date(now.getUTCFullYear()+'-01-01T12:00:00Z'),doy=(now-y0)/86400000+1,soll=yGoal()*Math.min(1,doy/365);
   const wmax=Math.max(GOALS.hi*1.1,cur*1.05),wp=v=>(Math.min(v,wmax)/wmax*100).toFixed(1)+'%';
-  const ymax=Math.max(GOALS.y,yk*1.02),yp=v=>(Math.min(v,ymax)/ymax*100).toFixed(1)+'%';
+  const ymax=Math.max(yGoal(),yk*1.02),yp=v=>(Math.min(v,ymax)/ymax*100).toFixed(1)+'%';
   const wtxt=cur>=GOALS.lo?(cur>=GOALS.hi?'Obergrenze des Wochenbands erreicht':'im Wochenband'):'noch '+Math.round(GOALS.lo-cur)+' km bis zum Band';
   const dy=yk-soll;
   $('goals').innerHTML=`<div class="gl"><span class="big">${cur.toFixed(1).replace('.',',')} km</span><span>Woche · Band ${GOALS.lo} bis ${GOALS.hi}</span></div>
   <div class="pb"><s style="left:${wp(GOALS.lo)};width:calc(${wp(GOALS.hi)} - ${wp(GOALS.lo)})"></s><i style="width:${wp(cur)}"></i><u style="left:${wp(cur)}"></u></div><div class="tag">${esc(wtxt)}</div>
-  <div class="gl"><span class="big">${de(yk)} km</span><span>Jahr · Ziel ${de(GOALS.y)}</span></div>
-  <div class="pb"><i style="width:${yp(yk)}"></i><b style="left:${yp(soll)}"></b><u style="left:${yp(yk)}"></u></div><div class="tag">${yk>=GOALS.y?'Jahresziel erreicht, '+de(yk-GOALS.y)+' km darüber.':'Soll heute '+de(soll)+' km, du liegst '+(dy>=0?de(dy)+' km vorn':de(-dy)+' km zurück')+'.'}</div>`;
+  <div class="gl"><span class="big">${de(yk)} km</span><span>Jahr · Ziel ${de(yGoal())}</span></div>
+  <div class="pb"><i style="width:${yp(yk)}"></i><b style="left:${yp(soll)}"></b><u style="left:${yp(yk)}"></u></div><div class="tag">${yk>=yGoal()?'Jahresziel erreicht, '+de(yk-yGoal())+' km darüber.':'Soll heute '+de(soll)+' km, du liegst '+(dy>=0?de(dy)+' km vorn':de(-dy)+' km zurück')+'.'}</div>`;
 }
 function renderCurve(weeks){
   const w=weeks.slice(-12),W=700,H=150,P=24,mx=Math.max(...w.map(x=>x[1]),GOALS.hi)*1.1,n=w.length,X=i=>P+i*(W-2*P)/(n-1),Y=v=>H-v/mx*H;
@@ -288,7 +290,10 @@ function renderCurve(weeks){
   const labels=[0,Math.floor(n/2),n-1].map(i=>`<text x="${X(i)}" y="${H+22}" fill="var(--mut)" font-size="16" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${w[i][0].slice(8)}.${w[i][0].slice(5,7)}.</text>`).join('');
   $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${H+30}">${band}${area}<polyline fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/><line x1="${X(n-2)}" y1="${Y(w[n-2][1])}" x2="${X(li)}" y2="${Y(w[li][1])}" stroke="var(--warm)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>${full.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x[1])}" r="5" fill="var(--acc)"/>`).join('')}<circle cx="${X(li)}" cy="${Y(w[li][1])}" r="9" fill="var(--warm)" stroke="var(--card)" stroke-width="4"/>${labels}</svg>`;
 }
-function saveGoals(){const lo=+$('g1').value,hi=+$('g2').value,y=+$('g3').value;if(!(lo>0&&hi>=lo&&y>0)){toast('Ungültig: „bis“ muss mindestens „von“ sein.');return}GOALS={lo,hi,y};try{localStorage.setItem('goals',JSON.stringify(GOALS))}catch(e){}if(RUNS.length)renderApp()}
+async function saveGoals(){const lo=+$('g1').value,hi=+$('g2').value,y=+$('g3').value;if(!(lo>0&&hi>=lo&&y>0)){toast('Ungültig: „bis“ muss mindestens „von“ sein.');return}
+  const yr=dayKey(new Date()).slice(0,4);GOALS={lo,hi,ys:{...GOALS.ys,[yr]:y}};
+  const {error}=await sb.from('app_settings').upsert({key:'goals',value:GOALS,updated_at:new Date().toISOString()},{onConflict:'key'});if(error)toast('Speichern fehlgeschlagen: '+error.message);
+  if(RUNS.length)renderApp()}
 $('g1').onchange=$('g2').onchange=$('g3').onchange=saveGoals;$('goals').onclick=()=>{$('gdet').open=!$('gdet').open};
 function renderForm(){
   const el=$('formbar');if(!G)return;const T=1350,cut=new Date(Date.now()-56*86400000),h=G.filter(p=>p.hr>=ZONES.m+1&&p.t>=cut),mm=x=>Math.floor(x/60)+':'+String(Math.round(x%60)).padStart(2,'0');
