@@ -32,6 +32,9 @@ await p.click('#nextb');await p.click('#nextb');await p.waitForTimeout(200);ok('
 await p.evaluate(()=>{const d=document.getElementById('detail'),mk=(t,x)=>new Touch({identifier:1,target:d,clientX:x,clientY:300});d.dispatchEvent(new TouchEvent('touchstart',{touches:[mk(0,50)],bubbles:true}));d.dispatchEvent(new TouchEvent('touchend',{changedTouches:[mk(0,250)],bubbles:true}))});
 await p.waitForTimeout(200);ok('Wischen nach rechts = älter',(await p.textContent('#dt'))==='Lauf 3');
 await p.click('#back');await p.click('.run[data-id="r0"]');await p.waitForSelector('#c_map .leaflet-container',{timeout:8000}).then(()=>ok('Karte (Leaflet) da',true),()=>ok('Karte (Leaflet) da',false));await p.waitForTimeout(800);ok('Kartenkacheln angefragt',tiles>0);
+ok('Laufstrecke eingezeichnet (Linie sichtbar)',await p.evaluate(()=>{const sv=document.querySelector('.leaflet-overlay-pane svg'),pa=sv&&sv.querySelector('path');return !!pa&&(pa.getAttribute('d')||'').length>20&&sv.getBoundingClientRect().height>50}));
+await p.click('#back');await p.click('#kpis .kpi[data-k="w0"]');await p.waitForTimeout(300);ok('Antippen Diese Woche filtert Liste',(await p.textContent('#wkf')).includes('Woche ab'));await p.click('.hit >> nth=2');await p.waitForTimeout(200);ok('Kurvenpunkt filtert Woche',(await p.textContent('#wkf')).includes('Woche ab'));
+await p.click('#wkx');await p.click('.run[data-id="r0"]');await p.waitForSelector('#c_map .leaflet-container');
 ok('kein Überlaufen',await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
 ok('keine Fehler',errs.length===0);if(errs.length)console.log(errs);
 await b.close();
