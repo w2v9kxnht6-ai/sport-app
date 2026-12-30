@@ -83,10 +83,14 @@ html[data-look="h"] .wrap{padding:18px 16px 60px 56px}
 html[data-look="h"] .stamp{display:block;position:absolute;right:12px;top:10px;width:64px;height:64px;transform:rotate(6deg);border-radius:14px;box-shadow:2px 3px 0 #0002;overflow:hidden}
 html[data-look="h"] .pip{display:block}
 html[data-look="h"] .card{background:none;border:0;border-radius:0;padding:0;margin-bottom:24px;overflow:visible}
-html[data-look="h"] h1{font-size:30px;line-height:1.05;font-weight:700;letter-spacing:0}
+html[data-look="h"] h1{font-family:inherit;font-size:38px;line-height:1.05;font-weight:700;letter-spacing:0}
 html[data-look="h"] h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:400;margin-bottom:6px}
 html[data-look="h"] .hl{background:linear-gradient(104deg,transparent 0 2%,var(--hlc) 2% 98%,transparent 98%);mix-blend-mode:multiply;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 html[data-look="h"] .hl.p{background:linear-gradient(104deg,transparent 0 2%,#ffb3d4 2% 98%,transparent 98%)}
+html[data-look="h"] .hl.g{background:linear-gradient(104deg,transparent 0 2%,#b9e8a0 2% 98%,transparent 98%)}
+html[data-look="h"] .hl.o{background:linear-gradient(104deg,transparent 0 2%,#ffc27a 2% 98%,transparent 98%)}
+.kd{font-size:17px;color:var(--mut)}
+.cal{margin-top:6px}.cal .wh{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:var(--mut)}.cal .wr{display:flex;justify-content:space-between;margin-top:14px;font-size:17px}.cal svg{display:block;width:100%}
 html[data-look="h"] .lastkm{font-size:76px}
 html[data-look="h"] .gl .big,html[data-look="h"] .kpi b{font-family:inherit}
 html[data-look="h"] .kpi{background:none;border:0;border-bottom:2px dashed var(--line);border-radius:0}
@@ -132,7 +136,7 @@ html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><defs><filter id="rough"><feTurbulence baseFrequency=".035" numOctaves="2" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3.2"/></filter><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#5b5a58" stroke-width="1.6"/></pattern><pattern id="hatchB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2447c9" stroke-width="2.4"/></pattern><pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#fff05a" fill-opacity=".7"/><circle cx="3.5" cy="3.5" r="1.9" fill="#ff4d86"/></pattern><filter id="rough3" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="5" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="5"/></filter><filter id="rough2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.2"/></filter><symbol id="pip" viewBox="0 0 60 70"><g class="bob"><path d="M22 52 L17 66 M38 52 L44 64" stroke="#ff6a3d" stroke-width="5" stroke-linecap="round"/><ellipse cx="17" cy="67" rx="7" ry="3.5" fill="#23306b"/><ellipse cx="46" cy="65" rx="7" ry="3.5" fill="#23306b"/><circle cx="30" cy="30" r="22" fill="#ffd94a" stroke="#23306b" stroke-width="2.5"/><path d="M9 24 Q30 12 51 24 L51 29 Q30 19 9 29Z" fill="#ff6a3d"/><circle cx="23" cy="34" r="3" fill="#23306b"/><circle cx="37" cy="34" r="3" fill="#23306b"/><path d="M23 43 Q30 49 37 43" fill="none" stroke="#23306b" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="41" r="3.5" fill="#ff8fa8" opacity=".7"/><circle cx="44" cy="41" r="3.5" fill="#ff8fa8" opacity=".7"/></g></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs><filter id="rough"><feTurbulence baseFrequency=".035" numOctaves="2" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3.2"/></filter><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#5b5a58" stroke-width="1.6"/></pattern><pattern id="hatchB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2447c9" stroke-width="2.4"/></pattern><pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#fff05a" fill-opacity=".7"/><circle cx="3.5" cy="3.5" r="1.9" fill="#ff4d86"/></pattern><filter id="rough3" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="5" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="5"/></filter><filter id="rough2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.2"/></filter><symbol id="pip" viewBox="0 0 60 70"><g class="bob"><path d="M22 52 L17 66 M38 52 L44 64" stroke="#ff6a3d" stroke-width="5" stroke-linecap="round"/><ellipse cx="17" cy="67" rx="7" ry="3.5" fill="#23306b"/><ellipse cx="46" cy="65" rx="7" ry="3.5" fill="#23306b"/><circle cx="30" cy="30" r="22" fill="#ffd94a" stroke="#23306b" stroke-width="2.5"/><path d="M9 24 Q30 12 51 24 L51 29 Q30 19 9 29Z" fill="#ff6a3d"/><circle cx="23" cy="34" r="3" fill="#23306b"/><circle cx="37" cy="34" r="3" fill="#23306b"/><path d="M23 43 Q30 49 37 43" fill="none" stroke="#23306b" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="41" r="3.5" fill="#ff8fa8" opacity=".7"/><circle cx="44" cy="41" r="3.5" fill="#ff8fa8" opacity=".7"/></g></symbol><symbol id="pipt" viewBox="0 0 60 70"><g class="bob"><path d="M22 52 L17 66 M38 52 L44 64" stroke="#ff6a3d" stroke-width="5" stroke-linecap="round"/><ellipse cx="17" cy="67" rx="7" ry="3.5" fill="#23306b"/><ellipse cx="46" cy="65" rx="7" ry="3.5" fill="#23306b"/><circle cx="30" cy="30" r="22" fill="#ffd94a" stroke="#23306b" stroke-width="2.5"/><path d="M9 24 Q30 12 51 24 L51 29 Q30 19 9 29Z" fill="#ff6a3d"/><circle cx="23" cy="34" r="3" fill="#23306b"/><circle cx="37" cy="34" r="3" fill="#23306b"/><path d="M23 47 Q30 42 37 47" fill="none" stroke="#23306b" stroke-width="2.5" stroke-linecap="round"/><path d="M48 18 q4 6 0 9 q-4 -3 0 -9z" fill="#6fb6e8" stroke="#23306b" stroke-width="1.2"/><circle cx="16" cy="41" r="3.5" fill="#ff8fa8" opacity=".7"/><circle cx="44" cy="41" r="3.5" fill="#ff8fa8" opacity=".7"/></g></symbol></defs></svg>
 <div class="wrap">
 
 <div id="login" class="card hidden">
@@ -157,38 +161,38 @@ html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
 <g filter="url(#rs)"><path d="M150 392H452" stroke="#fff05a" stroke-width="84" stroke-linecap="round"/><circle cx="396" cy="130" r="42" fill="none" stroke="#ff4d86" stroke-width="16"/>
 <path d="M140 380L236 196L296 288L340 224L428 380Z" fill="url(#hs)"/><path d="M140 380L236 196L296 288L340 224L428 380" fill="none" stroke="#23306b" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/></g></svg>
 
-  <div class="row" style="margin-bottom:2px"><div><div class="tag" id="hdate"></div><h1>Mein <span class="hl">Laufheft</span></h1></div></div>
+  <div class="row" style="margin-bottom:2px"><div><div class="tag" id="hdate"></div><h1>Mein <span class="hl g">Laufheft</span></h1></div></div>
   <div id="tabs"><button data-t="start" class="on">Heft</button><button data-t="rueck">Rückblick</button><button data-t="laeufe">Läufe</button><button data-t="ziele">Ziele</button></div>
   <div class="card last hidden" id="lastrun" data-tab="start"></div>
   <div class="card" id="wk2" data-tab="start" style="cursor:pointer"><h2>Diese Woche</h2><div id="wk2t" style="font-size:30px;line-height:1.1"></div><svg id="horizon" viewBox="0 0 340 118" width="100%" style="margin-top:6px"></svg></div>
   <div class="card" id="mscard" data-tab="start"><h2>Weg zu 22:30</h2><svg id="weg" viewBox="0 0 340 140" width="100%" style="overflow:visible;margin-top:14px"></svg><div id="wegtxt" style="margin-top:4px"></div><details id="msdet" style="margin-top:6px"><summary class="tag" style="cursor:pointer">Meilensteine und Prognose ›</summary><div id="wegx" style="margin:6px 0"></div><div id="ms"></div></details></div>
   <div class="card" id="plan" data-tab="start"><div class="row"><h2 style="margin:0">Nächster Lauf</h2><button class="ghost" id="plannew" aria-label="Neuen Eintrag hinzufügen" style="padding:2px 16px;min-height:40px;font-size:24px;line-height:1">+</button></div><div id="planlist"></div><div id="planform" class="hidden"></div></div>
-  <div class="card" id="yr" data-tab="start"><h2><span class="hl p">Jahr</span></h2><div id="yrt"></div><svg id="yrb" viewBox="0 0 340 230" width="100%" role="img" aria-label="Strichliste Jahreskilometer"></svg><div class="tag" id="yrc"></div></div>
+  <div class="card" id="yr" data-tab="start"><h2>Jahr</h2><div id="yrt"></div><svg id="yrb" viewBox="0 0 340 230" width="100%" role="img" aria-label="Strichliste Jahreskilometer"></svg><div class="tag" id="yrc"></div></div>
   <div class="card" data-tab="ziele"><h2>Meine Ziele</h2><div id="goals" style="cursor:pointer"></div>
     <details id="gdet" style="margin-top:10px"><summary class="tag" style="cursor:pointer">Ziele ändern</summary><div class="zset"><label>Woche von (km)<input id="g1" type="number" inputmode="numeric" min="1" max="300"></label><label>bis (km)<input id="g2" type="number" inputmode="numeric" min="1" max="300"></label><label id="g3w"><span id="g3l">Jahresziel (km)</span><input id="g3" type="number" inputmode="numeric" min="1" max="20000"></label></div><div class="tag">Wochenband aus dem Winterplan (45 bis 55 km). Das Jahresziel gilt für das laufende Jahr, frühere Jahre behalten ihres. Gespeichert in der Datenbank, gilt also auch in der Home-App.</div></details></div>
   <div class="kpis" id="kpis" data-tab="laeufe" style="margin-bottom:12px"></div>
-  <div class="card" data-tab="rueck"><h2>Letzte <span class="hl p">12 Wochen</span></h2><div id="weeks"></div><div class="tag">Rosa: Wochenband. Gelb: diese Woche.</div></div>
-  <div class="card" data-tab="rueck"><h2><span class="hl p">Wie hart?</span><span class="pill">vorläufig</span></h2>
-    <div class="leg"><span><i class="sw1"></i>locker</span><span><i class="sw2"></i>mittel</span><span><i class="sw3"></i>hart</span></div>
+  <div class="card" data-tab="rueck"><h2>Letzte 12 Wochen</h2><div id="weeks"></div><div class="tag">Rosa: Wochenband. Gelb: diese Woche.</div></div>
+  <div class="card" data-tab="rueck"><h2>Kalender</h2><div class="cal" id="cal"></div><details style="margin-top:8px"><summary class="tag" style="cursor:pointer">Was bedeuten die Kreise? ›</summary><div class="tag">Größe = Kilometer. Blau schraffiert = locker, gelb gepunktet = etwas flott, rosa = hart, dunkel schraffiert = Trail. Antippen öffnet den Lauf.</div></details></div>
+  <div class="card" data-tab="rueck"><h2>Wie hart?</h2>
+    <div class="leg" id="zleg"></div>
     <svg id="hardbar" viewBox="0 0 340 74" width="100%"></svg><div id="zones"></div><div class="tag" id="zsum" style="margin-top:6px"></div></div>
-  <div class="card" data-tab="ziele"><h2>Ziel: 5 km unter 22:30<span class="pill">Schätzung</span></h2>
+  <div class="card" data-tab="ziele"><h2>Ziel: 5 km unter 22:30</h2>
     <div id="formbar"></div>
-    <div id="goalsum"></div><div id="goalchart"></div>
-    <div class="leg"><span><i style="background:var(--hr)"></i>hart (HF ≥ Grenze „hart")</span><span><i style="background:var(--mid)"></i>mittel (HF 145 bis hart)</span></div>
-    <div class="zset"><label>Zeitlauf am (geschätzt)<input id="gdate" type="date"></label></div>
-    <details><summary class="tag" style="cursor:pointer">Wie gerechnet ›</summary><div id="goalnote" class="tag"></div></details></div>
-  <div class="card" data-tab="ziele"><h2>Pulszonen</h2>
+    <details><summary class="tag" style="cursor:pointer">Wie gerechnet ›</summary><div id="goalnote" class="tag"></div>
+      <div class="m" style="margin-top:10px">Alle Abschnitte seit Jänner:</div><div id="goalsum"></div><div id="goalchart"></div>
+      <div class="leg" id="gleg"></div>
+      <div class="zset"><label>Zeitlauf am (geschätzt)<input id="gdate" type="date"></label></div></details></div>
+  <div class="card" data-tab="ziele"><h2>Pulszonen</h2><div class="m" id="zwords" style="margin-bottom:8px"></div>
     <div class="zset"><label>Locker bis (bpm)<input id="z1" type="number" inputmode="numeric" min="80" max="200"></label><label>Mittel bis (bpm)<input id="z2" type="number" inputmode="numeric" min="80" max="200"></label></div>
-    <details><summary class="tag" style="cursor:pointer">Zonen: Hinweise ›</summary><div class="tag">Strava-Zonen: Z2 bis 138, Z3 139–151, ab 152 hart. Gelten bis zum 30-min-Test im Jänner, danach hier anpassen. Die Werte liegen in der Datenbank und gelten für App und Projekt. Zählt nur Zeit in Bewegung. Auf Trails liegt der Puls bei gleichem Gefühl oft höher.</div></details></div>
+    <details><summary class="tag" style="cursor:pointer">Mehr dazu ›</summary><div class="tag">Gleich wie Strava (Z2 bis 138, Z3 bis 151, ab 152 hart). Nach dem 30-min-Test im Jänner hier anpassen. Gezählt wird nur Zeit in Bewegung. Auf Trails ist der Puls bei gleichem Gefühl oft höher.</div></details></div>
   <div data-tab="ziele" style="margin:28px 0 8px"><button class="ghost" id="out" style="width:auto;min-height:36px;padding:2px 12px;font-size:17px">Abmelden</button></div>
   <div class="card" data-tab="laeufe"><div class="row"><h2 style="margin:0">Alle Läufe</h2>
     <select id="mon" style="width:auto"></select></div>
     <div class="zset"><input id="q" type="search" placeholder="Suche"><select id="dist"><option value="">Alle Längen</option><option value="0-8">bis 8 km</option><option value="8-12">8–12 km</option><option value="12-16">12–16 km</option><option value="16-99">ab 16 km</option><option value="trail">Trail (≥ 25 hm/km)</option></select></div>
-    <div class="tag" style="margin-top:8px"><span class="dot g"></span>locker <span class="dot y"></span>knapp <span class="dot o"></span>drüber <span class="dot n"></span>hart/Trail</div><div id="wkf" style="margin-top:8px"></div><div id="list"></div><div style="margin-top:10px"><button class="ghost" id="csv">Alle Läufe als CSV</button></div></div>
+    <div id="wkf" style="margin-top:8px"></div><div id="list"></div><div style="margin-top:10px"><button class="ghost" id="csv">Alle Läufe als CSV</button></div></div>
 </div>
 
 <div id="detail" class="hidden">
-  <svg class="pip" style="position:absolute;right:6px;top:52px;width:40px;transform:rotate(-6deg);pointer-events:none"><use href="#pip"/></svg>
   <div class="row"><button class="ghost" id="back">← Zurück</button><div class="nav2"><button id="prevb" aria-label="Älterer Lauf">‹ älter</button><button id="nextb" aria-label="Neuerer Lauf">neuer ›</button></div></div><div class="tag" id="dsub" style="text-align:left;margin-top:6px"></div>
   <h1 id="dt" style="margin-top:10px"></h1><div class="m" id="dfz" style="margin-bottom:8px"></div>
   <div class="card" style="margin-top:8px"><div class="leg" id="pleg"></div><div id="c_alt"></div></div>
@@ -216,7 +220,7 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.22';
+const APP_VERSION='2026-12-30.23';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES={e:138,m:151};
@@ -290,12 +294,15 @@ function renderApp(){
   for(const r of RUNS){const d=new Date(dayKey(r.start_time)+'T12:00:00Z');const dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);const k=d.toISOString().slice(0,10);wk[k]=(wk[k]||0)+r.distance_m/1000}
   const last=new Date(dayKey(new Date())+'T12:00:00Z');last.setUTCDate(last.getUTCDate()-((last.getUTCDay()+6)%7));
   const weeks=[];for(let i=15;i>=0;i--){const d=new Date(last);d.setUTCDate(d.getUTCDate()-7*i);const k=d.toISOString().slice(0,10);weeks.push([k,wk[k]||0])}
-  const L=RUNS[0],lr=$('lastrun');lr.innerHTML=`<div class="lab">Zuletzt · ${esc(new Date(L.start_time).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',weekday:'short',day:'2-digit',month:'2-digit'}))}</div><div class="lastkm"><span class="hl">${(L.distance_m/1000).toFixed(2).replace('.',',')}</span><small>km</small></div><div style="margin-top:6px">${ampel(L)}${esc(L.title)}</div><div class="m">${fmtT(L.duration_s)} · ${fmtPace(L.duration_s/(L.distance_m/1000))} /km${L.elevation_gain!=null?' · ↑ '+Math.round(L.elevation_gain)+' m':''}${L.avg_hr?' · Ø '+Math.round(L.avg_hr)+' bpm':''}</div>${fbLine(L.id)}${(FB[L.id]||{}).fazit?`<div style="margin-top:6px">„${esc(FB[L.id].fazit)}“</div>`:''}`;lr.classList.remove('hidden');lr.onclick=()=>openRun(L.id);
+  const L=RUNS[0],lr=$('lastrun');{const q=runKind(L),km=L.distance_m/1000,k=q.k==='trail'?'hm':km>=15?'km':q.k==='locker'?'hf':'pace';
+  const H=(key,t)=>k===key?`<span class="hl o">${t}</span>`:t,fb=FB[L.id]||{},tired=(fb.rpe>=7)||fb.legs==='schwer'||fb.legs==='Muskelkater';
+  lr.innerHTML=`<div class="lab">Zuletzt · ${esc(new Date(L.start_time).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',weekday:'short',day:'2-digit',month:'2-digit'}))}</div><div class="lastkm">${H('km',(L.distance_m/1000).toFixed(2).replace('.',','))}<small>km</small>${(fb.rpe!=null||fb.legs)?`<svg width="46" height="52" viewBox="0 0 60 70" style="float:right;transform:rotate(6deg)"><use href="#${tired?'pipt':'pip'}"/></svg>`:''}</div><div style="margin-top:6px">${kindTag(L)}${esc(L.title)}</div><div class="m">${fmtT(L.duration_s)} · ${H('pace',fmtPace(L.duration_s/km)+' /km')}${L.elevation_gain!=null?' · '+H('hm','↑ '+Math.round(L.elevation_gain)+' m'):''}${L.avg_hr?' · '+H('hf','Ø '+Math.round(L.avg_hr)+' bpm'):''}</div>${fbLine(L.id)}${fb.fazit?`<div style="margin-top:6px">„${esc(fb.fazit)}“</div>`:''}`}
+  lr.classList.remove('hidden');lr.onclick=()=>openRun(L.id);
   const cur=weeks[weeks.length-1][1],prev=weeks[weeks.length-2][1];
   $('kpis').innerHTML=[[cur.toFixed(1).replace('.',',')+' km','Woche ›','w0'],[prev.toFixed(1).replace('.',',')+' km','Vorwoche ›','w1'],[RUNS.filter(r=>dayKey(r.start_time).slice(0,4)===dayKey(new Date()).slice(0,4)).length,'Läufe '+dayKey(new Date()).slice(0,4)]].map(([a,b,k])=>`<div class="kpi" ${k?`data-k="${k}"`:''} style="cursor:pointer"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   for(const el of $('kpis').querySelectorAll('.kpi'))el.onclick=()=>{const k=el.dataset.k;if(k==='w0')goWeek(weeks[weeks.length-1][0]);else if(k==='w1')goWeek(weeks[weeks.length-2][0]);else goList(null)};
   WEEKKEYS=weeks.map(w=>w[0]);loadMs();renderZones();if(!G)loadGoal();
-  CURWEEK=weeks[weeks.length-1][0];renderGoals(weeks);renderCurve(weeks);renderWeek2();renderYear2();loadPlan();$('hdate').textContent=new Date().toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',weekday:'short',day:'2-digit',month:'2-digit'})+' · Heft '+dayKey(new Date()).slice(0,4);
+  CURWEEK=weeks[weeks.length-1][0];renderGoals(weeks);renderCurve(weeks);renderCal();renderWeek2();renderYear2();loadPlan();$('hdate').textContent=new Date().toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',weekday:'short',day:'2-digit',month:'2-digit'})+' · Heft '+dayKey(new Date()).slice(0,4);
   const months=[...new Set(RUNS.map(r=>monKey(r.start_time)))];
   $('mon').innerHTML='<option value="">Alle Monate</option>'+months.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');$('mon').value=months[0];$('q').oninput=renderList;$('dist').onchange=renderList;
   $('mon').onchange=renderList;renderList();
@@ -303,6 +310,13 @@ function renderApp(){
 let GOALS={lo:45,hi:55,ys:{2026:2000}};
 function yGoal(y){y=String(y||dayKey(new Date()).slice(0,4));if(GOALS.ys[y])return GOALS.ys[y];const k=Object.keys(GOALS.ys).filter(x=>x<=y).sort().pop()||Object.keys(GOALS.ys).sort().pop();return k?GOALS.ys[k]:2000}
 async function loadSettings(){const {data}=await sb.from('app_settings').select('key,value');for(const x of data||[]){const v=x.value;if(x.key==='goals'&&v&&v.lo>0&&v.hi>=v.lo&&v.ys)GOALS={lo:v.lo,hi:v.hi,ys:v.ys};if(x.key==='zones'&&v&&v.e>0&&v.m>v.e)ZONES={...v}}}
+function runKind(r){const km=r.distance_m/1000;
+  if(r.elevation_gain!=null&&r.elevation_gain/km>=25)return{k:'trail',w:'Trail',c:'p'};
+  if(!r.avg_hr)return{k:'locker',w:'',c:''};
+  if(r.avg_hr>ZONES.m)return{k:'hart',w:'hart',c:'o'};
+  if(r.avg_hr>ZONES.e)return{k:'flott',w:'etwas flott',c:''};
+  return{k:'locker',w:'locker',c:''}}
+function kindTag(r){const q=runKind(r);return q.w?`<span class="${q.c?'hl '+q.c:''}">${q.w}</span> · `:''}
 function ampel(r){
   if(!r.avg_hr)return '';const km=r.distance_m/1000;let c;
   if(r.elevation_gain/km>=25||r.avg_hr>ZONES.m)c='n';else if(r.avg_hr<=ZONES.e)c='g';else if(r.avg_hr<=ZONES.e+5)c='y';else c='o';
@@ -322,6 +336,19 @@ function renderGoals(weeks){
   <div class="pb"><i style="width:${yp(yk)}"></i><b style="left:${yp(soll)}"></b><u style="left:${yp(yk)}"></u></div><div class="tag">${yk>=yGoal()?'Jahresziel erreicht, '+de(yk-yGoal())+' km darüber.':'Soll heute '+de(soll)+' km, du liegst '+(dy>=0?de(dy)+' km vorn':de(-dy)+' km zurück')+'.'}</div>`;
 }
 function isoKW(k){const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+3-((d.getUTCDay()+6)%7));const y=new Date(Date.UTC(d.getUTCFullYear(),0,4));return 1+Math.round(((d-y)/86400000-3+((y.getUTCDay()+6)%7))/7)}
+function renderCal(){
+  const el=$('cal');if(!el||!RUNS.length)return;const mon=k=>{const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d};
+  const by={};for(const r of RUNS){const k=dayKey(r.start_time);(by[k]=by[k]||[]).push(r)}
+  const m0=mon(dayKey(new Date())),fm=d=>d.getUTCDate()+'.'+(d.getUTCMonth()+1)+'.',de1=v=>v.toFixed(1).replace('.',',');
+  const fill={locker:'url(#hatchB)',flott:'url(#dots)',hart:'#ff4d86',trail:'url(#hatch)'};
+  let h='<div class="wh">'+['M','D','M','D','F','S','S'].map(x=>`<span>${x}</span>`).join('')+'</div>';
+  for(let w=0;w<12;w++){const d0=new Date(m0);d0.setUTCDate(d0.getUTCDate()-7*w);const d6=new Date(d0);d6.setUTCDate(d6.getUTCDate()+6);let tot=0,g='';
+    for(let i=0;i<7;i++){const d=new Date(d0);d.setUTCDate(d.getUTCDate()+i);const rs=by[d.toISOString().slice(0,10)]||[],cx=50+i*100;
+      if(!rs.length){g+=`<circle cx="${cx}" cy="46" r="4" fill="var(--mut)"/>`;continue}
+      const big=rs.slice().sort((a,b)=>b.distance_m-a.distance_m)[0],km=big.distance_m/1000;rs.forEach(r=>tot+=r.distance_m/1000);const R=Math.min(44,12+km*2.4),q=runKind(big);
+      g+=`<g data-id="${esc(big.id)}" style="cursor:pointer"><g filter="url(#rough3)"><circle cx="${cx}" cy="46" r="${R.toFixed(1)}" fill="#f7f0dd"/><circle cx="${cx}" cy="46" r="${R.toFixed(1)}" fill="${fill[q.k]}" opacity="${q.k==='locker'?1:.9}"/><circle cx="${cx}" cy="46" r="${R.toFixed(1)}" fill="none" stroke="#23306b" stroke-width="${q.k==='trail'?5:3}"/></g><text x="${cx}" y="56" text-anchor="middle" font-size="30" font-weight="700" fill="#23306b" stroke="#f7f0dd" stroke-width="6" paint-order="stroke">${de1(km).replace(',0','')}</text></g>`;if(rs.length>1)g+=`<circle cx="${cx+34}" cy="10" r="13" fill="#23306b"/><text x="${cx+34}" y="18" text-anchor="middle" font-size="22" fill="#fff">${rs.length}</text>`}
+    h+=`<div class="wr"><span>${fm(d0)} – ${fm(d6)}</span><b>${de1(tot)} km</b></div><svg viewBox="0 0 700 94">${g}</svg>`}
+  el.innerHTML=h;for(const g of el.querySelectorAll('g[data-id]'))g.onclick=()=>openRun(g.dataset.id)}
 function renderCurve(weeks){
   const w=weeks.slice(-12),n=w.length,W=700,H=190,top=60,mx=Math.max(...w.map(x=>x[1]),GOALS.hi)*1.08,Y=v=>top+H-v/mx*H,sl=W/n,bw=sl-14;
   let b=`<rect x="0" y="${Y(GOALS.hi)}" width="${W}" height="${Y(GOALS.lo)-Y(GOALS.hi)}" fill="#ff4d86" opacity=".2" class="rough"/><path d="M0 ${Y(GOALS.lo)}H${W}M0 ${Y(GOALS.hi)}H${W}" stroke="#ff4d86" stroke-width="3" stroke-dasharray="9 7" fill="none" filter="url(#rough2)"/><g>`;
@@ -338,12 +365,20 @@ async function saveGoals(){const lo=+$('g1').value,hi=+$('g2').value,y=+$('g3').
   if(RUNS.length)renderApp()}
 $('g1').onchange=$('g2').onchange=$('g3').onchange=saveGoals;$('goals').onclick=()=>{$('gdet').open=!$('gdet').open};
 function renderForm(){
-  const el=$('formbar');if(!G)return;const T=1350,cut=new Date(Date.now()-56*86400000),h=G.filter(p=>p.hr>=ZONES.m+1&&p.t>=cut),mm=x=>Math.floor(x/60)+':'+String(Math.round(x%60)).padStart(2,'0');
-  const lo=1320,hi=1500,P=v=>(Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*100).toFixed(1)+'%';
-  let t,bar=`<b style="left:${P(T)}"></b>`;
-  if(h.length>=3){const a=Math.min(...h.map(p=>p.sec)),z=Math.max(...h.map(p=>p.sec));bar=`<s style="left:${P(a)};width:calc(${P(z)} - ${P(a)})"></s>`+bar;t=`<div class="gl"><span class="big">${mm(a)} bis ${mm(z)}</span><span>Ziel ${mm(T)}</span></div><div class="pb">${bar}</div><div class="tag">Gemessen: schnellste harte flache 5-km-Abschnitte der letzten 8 Wochen (${h.length} Läufe). Beschreibt, was war, keine Prognose.</div>`}
-  else{if(h.length)bar+=`<u style="left:${P(h[0].sec)}"></u>`;t=`<div class="gl"><span class="big">noch zu unsicher</span><span>Ziel ${mm(T)}</span></div><div class="pb">${bar}</div><div class="tag">Nur ${h.length} harter flacher 5-km-Abschnitt in den letzten 8 Wochen${h.length?' ('+mm(h[0].sec)+')':''}. Für eine Spanne braucht es mindestens 3.</div>`}
-  el.innerHTML=t;
+  const el=$('formbar');if(!G)return;$('gleg').innerHTML=`<span><i style="background:var(--hr)"></i>hart = Puls über ${ZONES.m}</span><span><i style="background:var(--mid)"></i>mittel = Puls ${ZONES.e+6} bis ${ZONES.m}</span>`;const T=1350,mm=x=>Math.floor(x/60)+':'+String(Math.round(x%60)).padStart(2,'0'),DAY=86400000,now=Date.now();
+  const med=a=>{const b=a.slice().sort((x,y)=>x-y),n=b.length;return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2},sd=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/Math.max(1,a.length-1))};
+  const hard=G.filter(p=>p.hr>=ZONES.m+1),an=hard[hard.length-1],lo=1320,hi=1500,P=v=>(Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*100).toFixed(1)+'%';
+  const dt=d=>d.toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',day:'2-digit',month:'2-digit'});
+  if(!an){el.innerHTML=`<div class="gl"><span class="big">noch keine Basis</span><span>Ziel ${mm(T)}</span></div><div class="tag">Es fehlt ein harter flacher 5-km-Lauf (Puls über ${ZONES.m}).</div>`;$('goalnote').textContent='';return}
+  const band=p=>p.hr>=ZONES.e+6&&p.hr<=ZONES.m&&p!==an,ref=G.filter(p=>band(p)&&p.t<an.t&&an.t-p.t<=28*DAY),rec=G.filter(p=>band(p)&&p.t>an.t&&now-p.t<=28*DAY);
+  const age=Math.round((now-an.t)/DAY);let f=1,rel=0.025,note;
+  if(ref.length>=2&&rec.length>=2){f=Math.min(1.1,Math.max(.9,med(rec.map(p=>p.sec))/med(ref.map(p=>p.sec))));rel=Math.sqrt((sd(ref.map(p=>p.sec))/med(ref.map(p=>p.sec)))**2/ref.length+(sd(rec.map(p=>p.sec))/med(rec.map(p=>p.sec)))**2/rec.length);
+    note=`Seit dem ${dt(an.t)}: bei gleichem Puls ${Math.abs(Math.round((1-f)*1000)/10).toString().replace('.',',')} % ${f<1?'schneller':'langsamer'}.`}
+  else note='Seither zu wenige Vergleichsläufe, Form unverändert angenommen.';
+  const est=an.sec*f,sdv=est*Math.sqrt(rel*rel+.01**2+(.0004*age)**2),a=est-sdv,z=est+sdv;
+  const verdict=a>T?`${mm(T)} liegt außerhalb der Spanne.`:z<T?`${mm(T)} liegt innerhalb der Spanne, eher drunter.`:`${mm(T)} liegt in der Spanne: offen.`;
+  el.innerHTML=`<div class="gl"><span class="big"><span class="hl">ca. ${mm(est)}</span></span><span>Ziel ${mm(T)}</span></div><div class="pb"><s style="left:${P(a)};width:calc(${P(z)} - ${P(a)})"></s><b style="left:${P(T)}"></b><u style="left:${P(est)}"></u></div><div class="m">Spanne ${mm(a)} bis ${mm(z)}. ${verdict}</div><div class="tag">Basis: harter 5-km-Abschnitt ${dt(an.t)} (${mm(an.sec)}). ${esc(note)}</div>`;
+  $('goalnote').innerHTML=`Rechnung: Zeit des letzten harten flachen 5-km-Abschnitts (Puls über ${ZONES.m}) mal Formfaktor. Formfaktor = mittlere Zeit der 5-km-Abschnitte bei Puls ${ZONES.e+6}–${ZONES.m} (flach) der letzten 28 Tage geteilt durch die 28 Tage vor dem harten Lauf (${ref.length} und ${rec.length} Abschnitte, ${f.toFixed(3).replace('.',',')}). Die Spanne (± eine Standardabweichung) ergibt sich aus der Streuung dieser Abschnitte plus 1 % plus 0,04 % je Tag seit dem harten Lauf (jetzt ${age} Tage). Sie wird also breiter, je älter die Basis ist. Grenzen: Nur ein harter Lauf als Basis, Wind und Wetter sind nicht herausgerechnet, und eine Prüfung gegen frühere Ergebnisse ist mit den vorhandenen Daten nicht möglich (vor dem 21.11. gibt es keinen vergleichbaren harten 5-km-Wert). Das ist eine Orientierung, keine Prognose.`;
 }
 let G=null;
 async function loadGoal(){
@@ -375,11 +410,10 @@ function renderGoal(){
   // Trend mittel (letzte 16 Wochen)
   const cut=new Date(Date.now()-112*86400000),m16=mid.filter(p=>p.t>=cut);let tr='';
   if(m16.length>=5){const xs=m16.map(p=>(p.t-cut)/86400000),ys=m16.map(p=>p.sec),n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n,sl=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/xs.reduce((a,x)=>a+(x-mx)**2,0);tr=` Trend bei mittlerem Puls (letzte 16 Wochen, ${n} Abschnitte, grobe Schätzung): ${sl*30<0?'schneller um':'langsamer um'} ${Math.abs(sl*30).toFixed(0)} s pro Monat.`}
-  $('goalnote').textContent=`Zählt den schnellsten zusammenhängenden 5-km-Abschnitt je Lauf (flach, Höhenunterschied bis 40 m); Trails und Abschnitte mit zu wenig Höhenprofil sind ausgeschlossen. Harte Abschnitte: ${hard.length}.${tr} Eine belastbare Rennzeit-Prognose lässt sich daraus nicht ableiten: Abschnitte bei unterschiedlichem Puls sind nicht vergleichbar, und harte Vergleichswerte gibt es nur wenige.`;
 }
 $('gdate').onchange=()=>{try{localStorage.setItem('gdate',$('gdate').value)}catch(e){}renderGoal()};
 async function renderZones(){
-  $('z1').value=ZONES.e;$('z2').value=ZONES.m;
+  $('z1').value=ZONES.e;$('z2').value=ZONES.m;$('zwords').innerHTML=`locker bis ${ZONES.e} · mittel bis ${ZONES.m} · <span class="hl o">hart über ${ZONES.m}</span>`;$('zleg').innerHTML=`<span><i class="sw1"></i>locker bis ${ZONES.e}</span><span><i class="sw2"></i>mittel bis ${ZONES.m}</span><span><i class="sw3"></i>hart über ${ZONES.m}</span>`;
   const {data,error}=await sb.rpc('week_zone_seconds',{easy_max:ZONES.e,mid_max:ZONES.m});
   if(error){$('zones').innerHTML='<span class="tag">Gerade nicht ladbar. Später nochmal versuchen.</span>';return}
   const by={};for(const r of data)by[r.week]=r;
@@ -408,7 +442,7 @@ function renderList(){
     return true};
   const rows=RUNS.filter(ok),show=rows.slice(0,60);
   $('wkf').innerHTML=WKF?`<button class="ghost" id="wkx">${esc(WKF.l)} ✕</button>`:'';if(WKF)$('wkx').onclick=()=>{WKF=null;$('mon').value=monKey(RUNS[0].start_time);renderList()};
-  $('list').innerHTML='<div class="tbl"><div class="r hd"><span>Datum</span><span class="n">km</span><span class="n">/km</span><span class="n">HF</span><span class="n">↑ m</span></div>'+(show.map(r=>`<div class="run r" data-id="${esc(r.id)}"><span>${ampel(r)||'<span class="dot"></span>'}${esc(new Date(r.start_time).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',day:'2-digit',month:'2-digit'}))}</span><span class="n">${(r.distance_m/1000).toFixed(1).replace('.',',')}</span><span class="n">${fmtPace(r.duration_s/(r.distance_m/1000))}</span><span class="n">${r.avg_hr?Math.round(r.avg_hr):'–'}</span><span class="n">${r.elevation_gain!=null?Math.round(r.elevation_gain):'–'}</span><span class="t">${esc(r.title)}</span></div>`).join('')||'<div class="m">Keine Läufe.</div>')+'</div>';
+  $('list').innerHTML='<div class="tbl"><div class="r hd"><span>Datum</span><span class="n">km</span><span class="n">/km</span><span class="n">HF</span><span class="n">↑ m</span></div>'+(show.map(r=>`<div class="run r" data-id="${esc(r.id)}"><span>${esc(new Date(r.start_time).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',day:'2-digit',month:'2-digit'}))}</span><span class="n">${(r.distance_m/1000).toFixed(1).replace('.',',')}</span><span class="n">${fmtPace(r.duration_s/(r.distance_m/1000))}</span><span class="n">${r.avg_hr?Math.round(r.avg_hr):'–'}</span><span class="n">${r.elevation_gain!=null?Math.round(r.elevation_gain):'–'}</span><span class="t">${kindTag(r)}${esc(r.title)}</span></div>`).join('')||'<div class="m">Keine Läufe.</div>')+'</div>';
   if(rows.length>show.length)$('list').insertAdjacentHTML('beforeend',`<div class="m" style="padding-top:8px">${rows.length-show.length} weitere, Suche oder Filter eingrenzen.</div>`);
   for(const el of $('list').querySelectorAll('.run'))el.onclick=()=>openRun(el.dataset.id);
 }
@@ -472,7 +506,7 @@ function renderWeek2(){
   const km=keys.map(k=>RUNS.filter(r=>dayKey(r.start_time)===k).reduce((a,r)=>a+r.distance_m/1000,0));
   const plan=keys.map(k=>{const p=PLAN.find(x=>x.plan_date===k);return p?planKm(p)||{small:true}:null});
   const tot=km.reduce((a,b)=>a+b,0),td=dayKey(new Date()),mx=Math.max(14,...km,...plan.map(x=>x&&x.v||0)),sc=72/mx;
-  $('wk2t').innerHTML=`<span class="hl">${tot.toFixed(1).replace('.',',')}</span> <span class="tag">von ${GOALS.lo}–${GOALS.hi} km</span>`;
+  $('wk2t').innerHTML=`<span>${tot.toFixed(1).replace('.',',')}</span> <span class="tag">von ${GOALS.lo}–${GOALS.hi} km</span>`;
   sv(h,'path',{d:'M4 98 H336',stroke:'var(--mut)','stroke-width':2,class:'rough'});
   days.forEach((d,i)=>{const cx=30+i*46,v=km[i],pv=plan[i];
     if(v>0){const y=98-v*sc;sv(h,'path',{d:`M${cx-22} 98 L${cx} ${y} L${cx+22} 98Z`,fill:'url(#hatch)',stroke:'var(--tx)','stroke-width':2.4,class:'rough'});sv(h,'text',{x:cx,y:y-5,'text-anchor':'middle','font-size':19,fill:'var(--tx)','font-family':'inherit'},v.toFixed(2).replace('.',','))}
@@ -483,7 +517,7 @@ function renderWeek2(){
 }
 function renderYear2(){
   const yk=yearKm(),g=yGoal(),now=new Date(dayKey(new Date())+'T12:00:00Z'),y0=new Date(now.getUTCFullYear()+'-01-01T12:00:00Z'),soll=g*Math.min(1,((now-y0)/86400000+1)/365),mx=Math.max(g,yk);
-  $('yrt').innerHTML=`<span class="hl">${de(yk)}</span> von ${de(g)} km`+(yk>=g?' · Ziel erreicht':` · Soll heute ${de(soll)}`);
+  $('yrt').innerHTML=`<span>${de(yk)}</span> von ${de(g)} km`+(yk>=g?' · Ziel erreicht':` · Soll heute ${de(soll)}`);
   tally($('yrb'),yk,g);$('yrc').textContent='1 Strich = 20 km'+(yk>=g?' · rosa Striche: über dem Ziel':'');
 }
 function sk(x,y,w,h,fill,stroke,sw,dash,sd){const j=(k)=>((rnd(sd*7+k)-.5)*5).toFixed(1);let o='<g filter="url(#rough3)">';o+=fill?`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="none"/>`:'';
@@ -511,7 +545,7 @@ function renderWeg(){
   const e=P[n-1];sv(w,'path',{d:`M${e.x} ${e.y-8} V${e.y-30} l14 6 -14 6`,fill:'var(--warm)',stroke:'var(--tx)','stroke-width':2,class:'rough'});
   if(li>=0){const p=P[li];sv(w,'use',{href:'#pip',x:p.x-17,y:p.y-48,width:34,height:40})}
   if(G&&G.length){const cut=new Date(Date.now()-56*86400000),hard=G.filter(p=>p.hr>=ZONES.m+1),last=hard[hard.length-1],h8=hard.filter(p=>p.t>=cut).length,mm=x=>Math.floor(x/60)+':'+String(Math.round(x%60)).padStart(2,'0');
-    $('wegtxt').innerHTML=last?`<span class="hl p">${mm(last.sec)}</span> · noch ${Math.max(0,Math.round(last.sec-1350))} s`:'Noch keine harten 5 km';$('wegx').textContent=last?`Letzte harte flache 5 km am ${last.t.toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',day:'2-digit',month:'2-digit'})}. ${h8>=3?'Spanne siehe Rückblick.':'Prognose: noch zu unsicher (weniger als 3 harte Abschnitte in 8 Wochen).'}`:''}
+    $('wegtxt').innerHTML=last?`<span class="hl o">${mm(last.sec)}</span> · noch ${Math.max(0,Math.round(last.sec-1350))} s`:'Noch keine harten 5 km';$('wegx').textContent=last?`Letzte harte flache 5 km am ${last.t.toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',day:'2-digit',month:'2-digit'})}. ${h8>=3?'Spanne siehe Rückblick.':'Prognose: noch zu unsicher (weniger als 3 harte Abschnitte in 8 Wochen).'}`:''}
 }
 let WKF=null;
 function goWeek(k){const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+6);const b=d.toISOString().slice(0,10);goList({a:k,b,l:'Woche ab '+k.slice(8)+'.'+k.slice(5,7)+'.'})}
