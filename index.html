@@ -127,7 +127,7 @@ html[data-look="h"]{--mut:#34332f}
 html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
 .pl span,.ms span{font-size:18px}
 #plannew{white-space:nowrap;flex:none;width:auto}#plan h2{white-space:nowrap;letter-spacing:.06em}.pl b{font-size:20px}
-.tbl .r{grid-template-columns:minmax(0,1fr) 3.6em 3.6em 2.6em;row-gap:0}.tbl .r .t{grid-column:1/-1;font-weight:400;color:var(--mut);font-size:17px;padding-bottom:2px}.tbl .hd{padding-bottom:4px}
+.tbl .r{grid-template-columns:minmax(0,1fr) 3.1em 3.4em 2.4em 2.6em;row-gap:0}.tbl .r .t{grid-column:1/-1;font-weight:400;color:var(--mut);font-size:17px;padding-bottom:2px}.tbl .hd{padding-bottom:4px}
 </style>
 </head>
 <body>
@@ -195,7 +195,6 @@ html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
   <div class="card"><h2>Karte</h2><div id="c_map"></div></div>
   <div class="card hidden" id="same"><h2>Gleiche Strecke<span class="pill" id="rname"></span></h2>
     <div id="samelist"></div>
-    <div class="zset"><label>Strecke benennen<input id="rn" type="text" maxlength="60" placeholder="z. B. Hauptstrecke"></label><label style="flex:0 0 90px">&nbsp;<button id="rnb">Speichern</button></label></div>
 </div>
   <details class="card"><summary class="tag" style="cursor:pointer">Wie gerechnet ›</summary><div class="tag" id="dnote"></div>
     <div class="tag" style="margin-top:6px">Gleiche Strecke: erkannt über den Verlauf (12 Punkte), Länge ±10 %, Abweichung im Schnitt unter 150 m. Der Name gilt für alle gleichen Läufe.</div>
@@ -214,7 +213,7 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.19';
+const APP_VERSION='2026-12-30.20';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES={e:138,m:151};
@@ -223,7 +222,7 @@ function show(which){for(const k of['login','app','detail','recover'])$(k).class
 const fmtKm=m=>(m/1000).toFixed(2);
 const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const fmtPace=sec=>isFinite(sec)&&sec>0?Math.floor(sec/60)+':'+String(Math.round(sec%60)).padStart(2,'0'):'–';
-const loc=d=>new Date(d).toLocaleString('de-AT',{timeZone:'Europe/Vienna'});
+const loc=d=>new Date(d).toLocaleString('de-AT',{timeZone:'Europe/Vienna',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const day=d=>new Date(d).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
 const monKey=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Vienna'}).slice(0,7);
 const dayKey=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Vienna'});
@@ -288,7 +287,7 @@ function renderApp(){
   for(const r of RUNS){const d=new Date(dayKey(r.start_time)+'T12:00:00Z');const dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);const k=d.toISOString().slice(0,10);wk[k]=(wk[k]||0)+r.distance_m/1000}
   const last=new Date(dayKey(new Date())+'T12:00:00Z');last.setUTCDate(last.getUTCDate()-((last.getUTCDay()+6)%7));
   const weeks=[];for(let i=15;i>=0;i--){const d=new Date(last);d.setUTCDate(d.getUTCDate()-7*i);const k=d.toISOString().slice(0,10);weeks.push([k,wk[k]||0])}
-  const L=RUNS[0],lr=$('lastrun');lr.innerHTML=`<div class="lab">Zuletzt · ${esc(new Date(L.start_time).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',weekday:'short',day:'2-digit',month:'2-digit'}))}</div><div class="lastkm"><span class="hl">${(L.distance_m/1000).toFixed(2).replace('.',',')}</span><small>km</small></div><div style="margin-top:6px">${ampel(L)}${esc(L.title)}</div><div class="m">${fmtT(L.duration_s)} · ${fmtPace(L.duration_s/(L.distance_m/1000))} /km${L.avg_hr?' · Ø '+Math.round(L.avg_hr)+' bpm':''}</div>${fbLine(L.id)}${(FB[L.id]||{}).fazit?`<div style="margin-top:6px">„${esc(FB[L.id].fazit)}“</div>`:''}`;lr.classList.remove('hidden');lr.onclick=()=>openRun(L.id);
+  const L=RUNS[0],lr=$('lastrun');lr.innerHTML=`<div class="lab">Zuletzt · ${esc(new Date(L.start_time).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',weekday:'short',day:'2-digit',month:'2-digit'}))}</div><div class="lastkm"><span class="hl">${(L.distance_m/1000).toFixed(2).replace('.',',')}</span><small>km</small></div><div style="margin-top:6px">${ampel(L)}${esc(L.title)}</div><div class="m">${fmtT(L.duration_s)} · ${fmtPace(L.duration_s/(L.distance_m/1000))} /km${L.elevation_gain!=null?' · ↑ '+Math.round(L.elevation_gain)+' m':''}${L.avg_hr?' · Ø '+Math.round(L.avg_hr)+' bpm':''}</div>${fbLine(L.id)}${(FB[L.id]||{}).fazit?`<div style="margin-top:6px">„${esc(FB[L.id].fazit)}“</div>`:''}`;lr.classList.remove('hidden');lr.onclick=()=>openRun(L.id);
   const cur=weeks[weeks.length-1][1],prev=weeks[weeks.length-2][1];
   $('kpis').innerHTML=[[cur.toFixed(1).replace('.',',')+' km','Woche ›','w0'],[prev.toFixed(1).replace('.',',')+' km','Vorwoche ›','w1'],[RUNS.filter(r=>dayKey(r.start_time).slice(0,4)===dayKey(new Date()).slice(0,4)).length,'Läufe '+dayKey(new Date()).slice(0,4)]].map(([a,b,k])=>`<div class="kpi" ${k?`data-k="${k}"`:''} style="cursor:pointer"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   for(const el of $('kpis').querySelectorAll('.kpi'))el.onclick=()=>{const k=el.dataset.k;if(k==='w0')goWeek(weeks[weeks.length-1][0]);else if(k==='w1')goWeek(weeks[weeks.length-2][0]);else goList(null)};
@@ -406,18 +405,20 @@ function renderList(){
     return true};
   const rows=RUNS.filter(ok),show=rows.slice(0,60);
   $('wkf').innerHTML=WKF?`<button class="ghost" id="wkx">${esc(WKF.l)} ✕</button>`:'';if(WKF)$('wkx').onclick=()=>{WKF=null;$('mon').value=monKey(RUNS[0].start_time);renderList()};
-  $('list').innerHTML='<div class="tbl"><div class="r hd"><span>Datum</span><span class="n">km</span><span class="n">/km</span><span class="n">HF</span></div>'+(show.map(r=>`<div class="run r" data-id="${esc(r.id)}"><span>${ampel(r)||'<span class="dot"></span>'}${esc(new Date(r.start_time).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',day:'2-digit',month:'2-digit'}))}</span><span class="n">${(r.distance_m/1000).toFixed(1).replace('.',',')}</span><span class="n">${fmtPace(r.duration_s/(r.distance_m/1000))}</span><span class="n">${r.avg_hr?Math.round(r.avg_hr):'–'}</span><span class="t">${esc(r.title)}</span></div>`).join('')||'<div class="m">Keine Läufe.</div>')+'</div>';
+  $('list').innerHTML='<div class="tbl"><div class="r hd"><span>Datum</span><span class="n">km</span><span class="n">/km</span><span class="n">HF</span><span class="n">↑ m</span></div>'+(show.map(r=>`<div class="run r" data-id="${esc(r.id)}"><span>${ampel(r)||'<span class="dot"></span>'}${esc(new Date(r.start_time).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',day:'2-digit',month:'2-digit'}))}</span><span class="n">${(r.distance_m/1000).toFixed(1).replace('.',',')}</span><span class="n">${fmtPace(r.duration_s/(r.distance_m/1000))}</span><span class="n">${r.avg_hr?Math.round(r.avg_hr):'–'}</span><span class="n">${r.elevation_gain!=null?Math.round(r.elevation_gain):'–'}</span><span class="t">${esc(r.title)}</span></div>`).join('')||'<div class="m">Keine Läufe.</div>')+'</div>';
   if(rows.length>show.length)$('list').insertAdjacentHTML('beforeend',`<div class="m" style="padding-top:8px">${rows.length-show.length} weitere, Suche oder Filter eingrenzen.</div>`);
   for(const el of $('list').querySelectorAll('.run'))el.onclick=()=>openRun(el.dataset.id);
 }
-function renderKpis(r,sum){
+function ascDesc(P,gain){const A=(P||[]).filter(p=>p.alt!=null);if(A.length<4||gain==null)return null;const m=a=>a.reduce((x,p)=>x+p.alt,0)/a.length;return Math.max(0,Math.round(gain-(m(A.slice(-3))-m(A.slice(0,3)))))}
+function renderKpis(r,sum,P){
   const km=r.distance_m/1000,pace=r.duration_s/km,gap=sum&&sum.gap_s_km?sum.gap_s_km:null,eff=gap?pace-gap:null;
-  const T=[[fmtKm(r.distance_m)+' km','Distanz'],[fmtT(r.duration_s),'Zeit (Bewegung)'],[fmtPace(pace)+' /km','Ø Pace'],
+  const T=[[fmtKm(r.distance_m)+' km','Distanz'],[fmtT(r.duration_s),'Laufzeit'],[fmtPace(pace)+' /km','Ø Pace'],
     [gap?fmtPace(gap)+' /km':'…','Ø Pace (flach)'],[eff!=null?(eff>=0?'−':'+')+fmtT(Math.abs(eff))+' /km':'…','Steigungs-Effekt'],[r.avg_hr?Math.round(r.avg_hr):'–','Ø HF'],
     [r.max_hr?Math.round(r.max_hr):'–','Max HF'],[r.elevation_gain!=null?Math.round(r.elevation_gain)+' m':'–','Höhenmeter'],[r.elevation_gain!=null?(r.elevation_gain/km).toFixed(0)+' m/km':'–','Anstieg pro km']];
   T[0][0]=(r.distance_m/1000).toFixed(2).replace('.',',')+' km';
   const k=([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`;
-  $('dk').innerHTML=[T[0],T[1],T[2]].map(k).join('')+`<details style="grid-column:1/-1"><summary class="tag" style="cursor:pointer">Mehr Werte ›</summary><div class="kpis" style="margin-top:8px">${[T[5],T[6],T[7],T[8],T[3],T[4]].map(k).join('')}</div></details>`;
+  const dn=ascDesc(P,r.elevation_gain),hm=r.elevation_gain!=null?`<div class="kpi" style="grid-column:1/-1"><b>↑ ${Math.round(r.elevation_gain)} m${dn!=null?'  ↓ '+dn+' m':''}</b><span>Höhenmeter (rauf${dn!=null?' / runter':''})</span></div>`:'';
+  $('dk').innerHTML=[T[0],T[1],T[2]].map(k).join('')+hm+`<details style="grid-column:1/-1"><summary class="tag" style="cursor:pointer">Mehr Werte ›</summary><div class="kpis" style="margin-top:8px">${[T[5],T[6],T[8],T[3],T[4]].map(k).join('')}</div></details>`;
 }
 async function openRun(id){
   const r=RUNS.find(x=>x.id===id);if(!r)return;
@@ -445,7 +446,7 @@ async function openRun(id){
     for(let i=0;i<N;i++){const lo=Math.floor(i*step),hi=Math.max(lo+1,Math.floor((i+1)*step)),seg=S.slice(lo,hi),avg=k=>{const v=seg.map(s=>s[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};P.push({t:seg[0].t,hr:avg('hr'),alt:avg('alt'),sp:avg('speed'),lat:avg('lat'),lon:avg('lon')})}
     T=S[S.length-1].t||1;note=S.length+' Messpunkte, dargestellt mit '+N+'. Zeitachse = Laufzeit.';
   }
-  drawProfile(P,T);
+  drawProfile(P,T);renderKpis(r,sum,P);
   drawMap(P);
   $('dnote').textContent=note;
 }
@@ -574,46 +575,54 @@ function planForm(p){
 }
 $('plannew').onclick=()=>planForm(null);
 async function loadSame(r){
-  $('same').classList.add('hidden');$('rn').value='';$('rname').textContent='';
+  $('same').classList.add('hidden');$('rname').textContent='';
   const {data,error}=await sb.rpc('similar_runs',{p_run:r.id});
   if(error||!data||!data.length)return;
-  const ids=data.map(x=>x.run_id).concat([r.id]);
-  const {data:nm}=await sb.from('run_routes').select('run_id,route_name').in('run_id',ids);
-  const name=(nm||[]).map(x=>x.route_name).find(Boolean)||'';
   const pace=x=>x.duration_s/(x.distance_m/1000);
   const rows=data.map(x=>RUNS.find(q=>q.id===x.run_id)).filter(Boolean).sort((a,b)=>new Date(b.start_time)-new Date(a.start_time));
   const best=Math.min(pace(r),...rows.map(pace));
   const line=(x,me)=>`<div class="run" ${me?'style="cursor:default"':`data-id="${esc(x.id)}"`}><div class="t">${esc(day(x.start_time))}${me?' (dieser Lauf)':''}${pace(x)===best?' <span class="pill">schnellste</span>':''}</div><div class="m">${fmtPace(pace(x))} /km${x.avg_hr?' · '+Math.round(x.avg_hr)+' bpm':''}</div></div>`;
   $('samelist').innerHTML=line(r,true)+rows.slice(0,12).map(x=>line(x,false)).join('');
   for(const el of $('samelist').querySelectorAll('.run[data-id]'))el.onclick=()=>openRun(el.dataset.id);
-  $('rname').textContent=name||(rows.length+' weitere');$('rn').value=name;
-  $('rnb').onclick=async()=>{const {error}=await sb.rpc('name_route',{p_run:r.id,p_name:$('rn').value});$('rname').textContent=error?'Fehler':($('rn').value.trim()||rows.length+' weitere')};
+  $('rname').textContent=rows.length+' weitere';
   $('same').classList.remove('hidden');
 }
 function drawProfile(P,T){
   const el=$('c_alt'),A=P.filter(p=>p.alt!=null);if(A.length<2){el.innerHTML='<span class="tag">Keine Höhendaten.</span>';$('pleg').innerHTML='';return}
-  const W=700,FS=30,HA=300,HB=120,GAP=50,top=36;
-  const sp=P.map((p,i)=>{let a=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(P.length-1,i+3);j++){const v=P[j].sp;if(v&&v>0.8){a+=v;n++}}return n?1000/(a/n):null});
+  const W=700,FS=28,HA=340,HB=120,GAP=50,top=36;
+  const dts=P.slice(1).map((p,i)=>p.t-P[i].t).sort((x,y)=>x-y),med=dts.length?dts[Math.floor(dts.length/2)]:1,GT=Math.max(3*med,15);
+  const gapAt=i=>i>0&&P[i].t-P[i-1].t>GT;
+  const sp=P.map((p,i)=>{if(!(p.sp>0.8))return null;let a=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(P.length-1,i+3);j++){const v=P[j].sp;if(v&&v>0.8){a+=v;n++}}return n?1000/(a/n):null});
   const pv=sp.filter(x=>x!=null).sort((a,b)=>a-b),q1=pv.length?pv[Math.floor(pv.length/3)]:0,q2=pv.length?pv[Math.floor(pv.length*2/3)]:0;
   const cls=v=>v==null?0:v<=q1?1:v<=q2?2:3,COL=['#999','#ff2d78','#2447c9','#f2c200'];
-  const al=A.map(p=>p.alt),mn=Math.min(...al),mx=Math.max(...al),rg=Math.max(mx-mn,12),lo=mn-(rg-(mx-mn))/2;
-  const X=t=>t/T*W,YA=v=>top+HA-(v-lo)/rg*HA;
-  let g='',cur=null,d='';const pts=P.map((p,i)=>({x:X(p.t),y:p.alt!=null?YA(p.alt):null,c:cls(sp[i])}));
+  const al=A.map(p=>p.alt),mn=Math.min(...al),mx=Math.max(...al);
+  let lo=150,hi=650,ext=false;if(mn<lo){lo=Math.floor(mn/50)*50;ext=true}if(mx>hi){hi=Math.ceil(mx/50)*50;ext=true}
+  const rg=hi-lo,X=t=>t/T*W,YA=v=>top+HA-(v-lo)/rg*HA;
+  let g='',cur=null,d='';const pts=P.map((p,i)=>({x:X(p.t),y:p.alt!=null?YA(p.alt):null,c:gapAt(i)?0:cls(sp[i])}));
   const flush=()=>{if(d)g+=`<path d="${d}" stroke="${COL[cur]}" ${cur===0?'stroke-dasharray="3 9"':''}/>`};
   for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(a.y==null||b.y==null)continue;const c=b.c;
     if(c!==cur){flush();d=`M${a.x.toFixed(1)} ${a.y.toFixed(1)}`;cur=c}
     d+=`L${b.x.toFixed(1)} ${b.y.toFixed(1)}`}
   flush();
   const ap=pts.filter(p=>p.y!=null);const areaD=ap.length>1?'M'+ap[0].x.toFixed(1)+' '+(top+HA+6)+ap.map(p=>'L'+p.x.toFixed(1)+' '+p.y.toFixed(1)).join('')+'L'+ap[ap.length-1].x.toFixed(1)+' '+(top+HA+6)+'Z':'';
-  const H2=top+HA+GAP,hv=P.filter(p=>p.hr!=null).map(p=>p.hr),hmn=hv.length?Math.min(...hv):0,hmx=hv.length?Math.max(...hv):1,hr=Math.max(hmx-hmn,10);
-  const YB=v=>H2+HB-(v-hmn)/hr*HB;let hd='',gp=true;for(const p of P){if(p.hr==null){gp=true;continue}hd+=(gp?'M':'L')+X(p.t).toFixed(1)+' '+YB(p.hr).toFixed(1)+' ';gp=false}
+  const H2=top+HA+GAP,hv=P.filter(p=>p.hr!=null).map(p=>p.hr),hmn=hv.length?Math.min(...hv):0,hmx=hv.length?Math.max(...hv):1;
+  let hl=80,hh=190;if(hv.length){if(hmn<hl)hl=Math.floor(hmn/10)*10;if(hmx>hh)hh=Math.ceil(hmx/10)*10}
+  const YB=v=>H2+HB-(v-hl)/(hh-hl)*HB;
+  let hd='',ha='',gp=true,sx=0,lx=0;
+  const endA=()=>{if(!gp)ha+=`L${lx.toFixed(1)} ${H2+HB}L${sx.toFixed(1)} ${H2+HB}Z`};
+  P.forEach((p,i)=>{if(p.hr==null){endA();gp=true;return}if(gapAt(i)&&!gp){endA();gp=true}
+    const x=X(p.t),y=YB(p.hr);hd+=(gp?'M':'L')+x.toFixed(1)+' '+y.toFixed(1)+' ';ha+=(gp?'M'+x.toFixed(1)+' '+(H2+HB)+'L':'L')+x.toFixed(1)+' '+y.toFixed(1);if(gp)sx=x;lx=x;gp=false});
+  endA();
   const tot=H2+HB+FS+14;
+  const gl=[];for(let v=Math.ceil(lo/100)*100;v<=hi;v+=100)gl.push(v);
+  const gridA=gl.map(v=>`<line x1="0" x2="${W}" y1="${YA(v).toFixed(1)}" y2="${YA(v).toFixed(1)}" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 8"/><text x="${W}" y="${(YA(v)-5).toFixed(1)}" fill="var(--mut)" font-size="${FS-4}" text-anchor="end" stroke="#f4ecd8" stroke-width="7" paint-order="stroke">${v} m</text>`).join('');
+  const hg=[100,140,180].filter(v=>v>hl&&v<hh).map(v=>`<line x1="0" x2="${W}" y1="${YB(v).toFixed(1)}" y2="${YB(v).toFixed(1)}" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 8"/><text x="${W}" y="${(YB(v)-5).toFixed(1)}" fill="var(--mut)" font-size="${FS-4}" text-anchor="end" stroke="#f4ecd8" stroke-width="7" paint-order="stroke">${v}</text>`).join('');
   const ticks=[0,.5,1].map((f,i)=>`<text x="${f*W}" y="${tot-6}" fill="var(--mut)" font-size="${FS}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${esc(fmtT(T*f))}</text>`).join('');
   el.style.position='relative';
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${tot}" id="psvg"><g class="rough"><path d="${areaD}" fill="url(#hatch)" opacity=".45" stroke="none"/><path d="M0 ${top+HA+6}H${W}" stroke="var(--line)" stroke-width="2.5" fill="none"/><g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${g}</g></g>
-   <text x="2" y="${FS-4}" fill="var(--tx)" font-size="${FS}">${Math.round(mx)} m</text><text x="${W}" y="${FS-4}" fill="var(--mut)" font-size="${FS}" text-anchor="end">Höhe</text>
-   <text x="2" y="${H2-8}" fill="var(--tx)" font-size="${FS}">Puls ${hv.length?Math.round(hmx):''}</text>
-   <g class="rough"><path d="${hd} L${X(P[P.length-1].t)} ${H2+HB} L0 ${H2+HB} Z" fill="#ffb3d4" opacity=".35" stroke="none"/><path d="${hd}" fill="none" stroke="#34332f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>${ticks}<line id="pcur" y1="${top-6}" y2="${H2+HB}" stroke="var(--warm)" stroke-width="3" style="display:none"/></svg><div class="tip"></div>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${tot}" id="psvg">${gridA}<g class="rough"><path d="${areaD}" fill="url(#hatch)" opacity=".45" stroke="none"/><path d="M0 ${top+HA+6}H${W}" stroke="var(--line)" stroke-width="2.5" fill="none"/><g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${g}</g></g>
+   <text x="2" y="${FS-4}" fill="var(--tx)" font-size="${FS}">Höhe in m${ext?' · Achse erweitert':''}</text>
+   <text x="2" y="${H2-8}" fill="var(--tx)" font-size="${FS}">Puls in bpm</text>${hg}
+   <g class="rough"><path d="${ha}" fill="#ffb3d4" opacity=".35" stroke="none"/><path d="${hd}" fill="none" stroke="#34332f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>${ticks}<line id="pcur" y1="${top-6}" y2="${H2+HB}" stroke="var(--warm)" stroke-width="3" style="display:none"/></svg><div class="tip"></div>`;
   const f=v=>fmtPace(v);$('pleg').innerHTML=pv.length?`<span><i class="pc1"></i>schnell &lt; ${f(q1)}</span><span><i class="pc2"></i>mittel</span><span><i class="pc3"></i>langsam &gt; ${f(q2)}</span><span><i class="pc0"></i>Stillstand</span>`:'';
   const svg=$('psvg'),cu=$('pcur'),tip=el.querySelector('.tip');
   const mv=e=>{const r=svg.getBoundingClientRect(),x=Math.min(Math.max((e.clientX-r.left)/r.width,0),1),t=x*T;let bi=0;for(let i=0;i<P.length;i++)if(Math.abs(P[i].t-t)<Math.abs(P[bi].t-t))bi=i;const p=P[bi];
