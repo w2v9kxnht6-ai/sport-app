@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f7f0dd">
+<meta name="color-scheme" content="light only">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vendor/leaflet-1.9.4.css">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12,8 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Läufe">
 <title>Lauf-Dashboard</title>
 <style>
-:root{--bg:#0f1115;--card:#181b22;--line:#262b35;--tx:#e8eaf0;--mut:#8b93a5;--acc:#4cc2ff;--hr:#ff6b6b;--ok:#6bd68a;--alt:#b69cff;--inp:#10131a;--pill:#2a2f3b;--mid:#ffc861;--hrl:#ff7aa8;--warm:#ffb454;--bar:#262b35}
-@media (prefers-color-scheme: light){:root{--bg:#f4f5f8;--card:#ffffff;--line:#e2e5ec;--tx:#14171c;--mut:#5b6475;--acc:#0a7fd0;--hr:#d93636;--ok:#1b8f4e;--alt:#6d4fe0;--inp:#f4f5f8;--pill:#e9ecf2;--mid:#b07800;--hrl:#c2255c;--warm:#e8890c;--bar:#e6e9f0}}
+:root{color-scheme:light;--bg:#f4f5f8;--card:#ffffff;--line:#e2e5ec;--tx:#14171c;--mut:#5b6475;--acc:#0a7fd0;--hr:#d93636;--ok:#1b8f4e;--alt:#6d4fe0;--inp:#f4f5f8;--pill:#e9ecf2;--mid:#b07800;--hrl:#c2255c;--warm:#e8890c;--bar:#e6e9f0}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 button,a,input,select,.run,.last,summary{touch-action:manipulation}
@@ -47,6 +47,7 @@ svg:not(.leaflet-zoom-animated){width:100%;max-width:100%;height:auto;display:bl
 .last{cursor:pointer}.last .t{font-size:17px;font-weight:700}.last .m{color:var(--mut);margin-top:2px}
 .zset{display:flex;gap:10px;margin:10px 0 6px}.zset label{flex:1;margin:0}.zset input{margin-top:4px;width:100%;min-width:0;max-width:100%}
 input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
+.sw1{background:repeating-linear-gradient(-40deg,#2447c9 0 2px,transparent 2px 6px)}.sw2{background:radial-gradient(#ff4d86 35%,#fff05a 40%)}.sw3{background:#ff4d86}.pc1{background:#2447c9}.pc2{background:#23306b}.pc3{background:#e0a800}.pc0{background:repeating-linear-gradient(90deg,#999 0 3px,transparent 3px 6px)}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .brand{display:flex;align-items:center;gap:10px}.brand svg{width:38px;height:38px;flex:none}.brand h1{margin:0}.brand small{display:block;color:var(--mut);font-size:12px;margin-top:-2px}
 .pb{position:relative;height:14px;background:var(--bar);border-radius:99px;margin:10px 4px 6px}
@@ -61,44 +62,25 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
 .tbl .r>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbl .r span.n{text-align:right}
 .tbl .hd{cursor:default;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-top:0;padding-bottom:4px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips button{width:auto;min-width:52px;min-height:52px;background:var(--pill);color:var(--tx);padding:8px 12px;border-radius:99px;font-weight:600}.chips button.on{background:var(--acc);color:#fff}
-#c_map .lm{height:280px;border-radius:14px;overflow:hidden;z-index:0}.dark-tiles .leaflet-tile{filter:brightness(.8) contrast(1.05)}
+#c_map .lm{height:280px;border-radius:14px;overflow:hidden;z-index:0}
 .nav2{display:flex;gap:8px}.nav2 button{width:auto;background:var(--pill);color:var(--tx);padding:6px 12px}
 .pl{padding:8px 0 2px}
 .ms{display:flex;gap:10px;padding:3px 0;align-items:flex-start;font-size:14px}.ms i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--tx)}.ms.open i{background:transparent;box-shadow:inset 0 0 0 2px var(--mut)}.ms.next i{background:var(--warm)}.ms b{font-weight:600}.ms span{color:var(--mut);font-size:13px}.pl:first-of-type{border-top:0}.pl b{display:block}.pl span{color:var(--mut);font-size:13px}
 textarea{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:70px}
 .pill{display:inline-block;text-transform:none;letter-spacing:0;background:var(--pill);color:var(--mut);border-radius:999px;padding:2px 8px;font-size:11px;margin-left:6px}
 /* Looks: A = dunkel, große Zahlen, Orange; B = hell, Typografie, Linien */
-html[data-look="b"]{--bg:#fff;--card:#fff;--line:#111;--tx:#111;--mut:#555;--acc:#111;--warm:#e8590c;--bar:#e4e4e7;--inp:#fff;--pill:#efeff1;--ok:#14733a;--mid:#b07800;--hr:#c92a2a;--alt:#555;--hrl:#c92a2a;color-scheme:light}
-html[data-look="b"] body{background:#fff}
-html[data-look="b"] .card{background:none;border:0;border-top:2px solid #111;border-radius:0;padding:14px 0;overflow:visible}
-html[data-look="b"] h1{font-size:26px;font-weight:700;margin:0}
-html[data-look="b"] h2{font-size:22px;font-weight:700;color:#111;text-transform:none;letter-spacing:-.01em;margin-bottom:14px}
-html[data-look="b"] .gl .big{font-size:40px;font-weight:700;letter-spacing:-.03em}
-html[data-look="b"] .kpi{border:0;border-top:2px solid #111;border-radius:0;padding:8px 0 0;background:none}html[data-look="b"] .kpi b{font-size:22px;font-weight:700}
-html[data-look="b"] .pb{height:7px;border-radius:0}html[data-look="b"] .pb i,html[data-look="b"] .pb s{border-radius:0}html[data-look="b"] .pb u{border-radius:0;width:14px;height:14px;margin:-7px 0 0 -7px;border:0;background:var(--warm)}
-html[data-look="b"] button{background:#fff;color:#111;border:1.5px solid #111;border-radius:0;font-weight:700}html[data-look="b"] button.ghost{border-radius:0;color:#111;border-color:#111}
-html[data-look="b"] .chips button{border-radius:0;background:#fff}html[data-look="b"] .chips button.on{background:#111;color:#fff}
-html[data-look="b"] input,html[data-look="b"] select,html[data-look="b"] textarea{border-radius:0;border:1.5px solid #111;background:#fff}
-html[data-look="b"] .brand svg rect{fill:#111}html[data-look="b"] .brand svg{border-radius:0}
-html[data-look="b"] .pill{border-radius:0;background:#111;color:#fff}
-html[data-look="b"] #weeks svg polygon,html[data-look="b"] #weeks svg rect{opacity:.1}
-html[data-look="b"] .leaflet-tile{filter:grayscale(1) contrast(1.1)}
-html[data-look="b"] .tbl .r{border-top:1px solid #d5d5d8}html[data-look="b"] .tbl .hd{border-top:0}
-html[data-look="b"] .leaflet-container{border-radius:0}html[data-look="b"] #c_map .lm{border-radius:0}
-.looks{display:flex;gap:8px;justify-content:center;padding:6px 0 4px}.looks button{width:auto;min-height:36px;padding:4px 14px;background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:99px;font-weight:600}.looks button.on{color:var(--tx);border-color:var(--tx)}
 /* Laufheft */
-html:not([data-look="h"]) .stamp,html:not([data-look="h"]) .pip{display:none!important}
 #tabs{display:flex;gap:6px;font-size:15px;flex-wrap:wrap;margin:6px 0 16px}#tabs button{width:auto;min-height:40px;padding:2px 10px;background:transparent;color:var(--tx);border:1.5px solid var(--line);border-radius:99px;font-weight:600}#tabs button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 #app:not([data-t="start"]) [data-tab="start"],#app:not([data-t="rueck"]) [data-tab="rueck"],#app:not([data-t="laeufe"]) [data-tab="laeufe"],#app:not([data-t="ziele"]) [data-tab="ziele"]{display:none!important}
 .lastkm{font-size:46px;line-height:.95;font-weight:700;letter-spacing:-.02em}.lastkm small{font-size:20px;font-weight:400;margin-left:4px}
 .lab{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .hl{padding:0 5px;margin:0 -2px}
-.looks{display:flex;gap:8px;justify-content:center;padding:6px 0 4px}.looks button{width:auto;min-height:36px;padding:4px 14px;background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:99px;font-weight:600}.looks button.on{color:var(--tx);border-color:var(--tx)}
 html[data-look="h"]{--bg:#f7f0dd;--card:transparent;--line:#c9d6ea;--tx:#23306b;--mut:#5b5a58;--acc:#23306b;--warm:#ff6fae;--bar:#e6dcc2;--inp:transparent;--pill:#efe6cc;--ok:#2e8b57;--mid:#b8860b;--hr:#d6336c;--alt:#5b5a58;--hrl:#d6336c;--hlc:#fff05a;--note:#ffe46a;color-scheme:light}
 html[data-look="h"]{background:#d9cfb8}
+html[data-look="h"] body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.3;z-index:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .22 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
 html[data-look="h"] body{max-width:430px;margin:0 auto;min-height:100vh;font-family:"Bradley Hand","Segoe Print","Noto Sans Handwriting","Comic Sans MS","Chalkboard SE",cursive;font-size:17px;background:linear-gradient(90deg,transparent 41px,#ff6fae66 41px 43px,transparent 43px),repeating-linear-gradient(180deg,transparent 0 27px,var(--line) 27px 28px),var(--bg);overflow-x:hidden}
 html[data-look="h"] .wrap{padding:18px 16px 60px 56px}
-html[data-look="h"] .stamp{display:block;position:absolute;right:12px;top:10px;width:60px;height:60px;transform:rotate(12deg);opacity:.9}
+html[data-look="h"] .stamp{display:block;position:absolute;right:12px;top:10px;width:64px;height:64px;transform:rotate(6deg);border-radius:14px;box-shadow:2px 3px 0 #0002;overflow:hidden}
 html[data-look="h"] .pip{display:block}
 html[data-look="h"] .card{background:none;border:0;border-radius:0;padding:0;margin-bottom:24px;overflow:visible}
 html[data-look="h"] h1{font-size:30px;line-height:1.05;font-weight:700;letter-spacing:0}
@@ -141,7 +123,6 @@ body{font-size:19px}
 h2{font-size:17px}.tag,.m,label,.kpi span,.leg,.run .m,.lab,.pill,.tip,.tbl .hd,.brand small,.looks button{font-size:17px}
 .ms{font-size:18px}.tbl .r{font-size:18px}#tabs{font-size:18px}.kpi b{font-size:22px}
 :root{--mut:#454d5c}
-html[data-look="b"]{--mut:#33333a}
 html[data-look="h"]{--mut:#34332f}
 html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
 .pl span,.ms span{font-size:18px}
@@ -150,7 +131,7 @@ html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><defs><filter id="rough"><feTurbulence baseFrequency=".035" numOctaves="2" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3.2"/></filter><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#5b5a58" stroke-width="1.6"/></pattern><symbol id="pip" viewBox="0 0 60 70"><g class="bob"><path d="M22 52 L17 66 M38 52 L44 64" stroke="#ff6a3d" stroke-width="5" stroke-linecap="round"/><ellipse cx="17" cy="67" rx="7" ry="3.5" fill="#23306b"/><ellipse cx="46" cy="65" rx="7" ry="3.5" fill="#23306b"/><circle cx="30" cy="30" r="22" fill="#ffd94a" stroke="#23306b" stroke-width="2.5"/><path d="M9 24 Q30 12 51 24 L51 29 Q30 19 9 29Z" fill="#ff6a3d"/><circle cx="23" cy="34" r="3" fill="#23306b"/><circle cx="37" cy="34" r="3" fill="#23306b"/><path d="M23 43 Q30 49 37 43" fill="none" stroke="#23306b" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="41" r="3.5" fill="#ff8fa8" opacity=".7"/><circle cx="44" cy="41" r="3.5" fill="#ff8fa8" opacity=".7"/></g></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs><filter id="rough"><feTurbulence baseFrequency=".035" numOctaves="2" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3.2"/></filter><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#5b5a58" stroke-width="1.6"/></pattern><pattern id="hatchB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2447c9" stroke-width="2.4"/></pattern><pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#fff05a" fill-opacity=".7"/><circle cx="3.5" cy="3.5" r="1.9" fill="#ff4d86"/></pattern><filter id="rough2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.2"/></filter><symbol id="pip" viewBox="0 0 60 70"><g class="bob"><path d="M22 52 L17 66 M38 52 L44 64" stroke="#ff6a3d" stroke-width="5" stroke-linecap="round"/><ellipse cx="17" cy="67" rx="7" ry="3.5" fill="#23306b"/><ellipse cx="46" cy="65" rx="7" ry="3.5" fill="#23306b"/><circle cx="30" cy="30" r="22" fill="#ffd94a" stroke="#23306b" stroke-width="2.5"/><path d="M9 24 Q30 12 51 24 L51 29 Q30 19 9 29Z" fill="#ff6a3d"/><circle cx="23" cy="34" r="3" fill="#23306b"/><circle cx="37" cy="34" r="3" fill="#23306b"/><path d="M23 43 Q30 49 37 43" fill="none" stroke="#23306b" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="41" r="3.5" fill="#ff8fa8" opacity=".7"/><circle cx="44" cy="41" r="3.5" fill="#ff8fa8" opacity=".7"/></g></symbol></defs></svg>
 <div class="wrap">
 
 <div id="login" class="card hidden">
@@ -170,21 +151,25 @@ html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
 </div>
 
 <div id="app" class="hidden" data-t="start">
-  <svg class="stamp rough" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="#ff6fae" stroke-width="3"/><circle cx="32" cy="32" r="21" fill="none" stroke="#ff6fae" stroke-width="1.5"/><path d="M14 40 C22 22 30 36 38 20 L50 40" fill="none" stroke="#ff6fae" stroke-width="3" stroke-linecap="round"/><text x="32" y="56" text-anchor="middle" font-size="8" fill="#ff6fae" font-family="sans-serif" letter-spacing="2">LAUF</text></svg>
+  <svg class="stamp" viewBox="0 0 512 512"><defs><filter id="rs" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence baseFrequency=".03" numOctaves="2" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="9"/></filter><pattern id="hs" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="16" stroke="#23306b" stroke-width="5"/></pattern></defs>
+<rect width="512" height="512" fill="#f7f0dd"/><g stroke="#c3d2ea" stroke-width="5"><path d="M0 96H512M0 192H512M0 288H512M0 384H512M0 480H512"/></g><path d="M84 0V512" stroke="#ff6fae" stroke-width="7"/>
+<g filter="url(#rs)"><path d="M150 392H452" stroke="#fff05a" stroke-width="84" stroke-linecap="round"/><circle cx="396" cy="130" r="42" fill="none" stroke="#ff4d86" stroke-width="16"/>
+<path d="M140 380L236 196L296 288L340 224L428 380Z" fill="url(#hs)"/><path d="M140 380L236 196L296 288L340 224L428 380" fill="none" stroke="#23306b" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/></g></svg>
+
   <div class="row" style="margin-bottom:2px"><div><div class="tag" id="hdate"></div><h1>Mein <span class="hl">Laufheft</span></h1></div></div>
   <div id="tabs"><button data-t="start" class="on">Heft</button><button data-t="rueck">Rückblick</button><button data-t="laeufe">Läufe</button><button data-t="ziele">Ziele</button></div>
   <div class="card last hidden" id="lastrun" data-tab="start"></div>
   <div class="card" id="wk2" data-tab="start" style="cursor:pointer"><h2>Diese Woche</h2><div id="wk2t" style="font-size:30px;line-height:1.1"></div><svg id="horizon" viewBox="0 0 340 118" width="100%" style="margin-top:6px"></svg></div>
   <div class="card" id="mscard" data-tab="start"><h2>Weg zu 22:30</h2><svg id="weg" viewBox="0 0 340 140" width="100%" style="overflow:visible;margin-top:14px"></svg><div id="wegtxt" style="margin-top:4px"></div><details id="msdet" style="margin-top:6px"><summary class="tag" style="cursor:pointer">Meilensteine und Prognose ›</summary><div id="wegx" style="margin:6px 0"></div><div id="ms"></div></details></div>
   <div class="card" id="plan" data-tab="start"><div class="row"><h2 style="margin:0">Nächster Lauf</h2><button class="ghost" id="plannew" aria-label="Neuen Eintrag hinzufügen" style="padding:2px 16px;min-height:40px;font-size:24px;line-height:1">+</button></div><div id="planlist"></div><div id="planform" class="hidden"></div></div>
-  <div class="card" id="yr" data-tab="start"><h2>Jahr</h2><div id="yrt"></div><svg id="yrb" viewBox="0 0 340 26" width="100%"></svg></div>
+  <div class="card" id="yr" data-tab="start"><h2><span class="hl p">Jahr</span></h2><div id="yrt"></div><svg id="yrb" viewBox="0 0 340 230" width="100%" role="img" aria-label="Strichliste Jahreskilometer"></svg><div class="tag" id="yrc"></div></div>
   <div class="card" data-tab="ziele"><h2>Meine Ziele</h2><div id="goals" style="cursor:pointer"></div>
     <details id="gdet" style="margin-top:10px"><summary class="tag" style="cursor:pointer">Ziele ändern</summary><div class="zset"><label>Woche von (km)<input id="g1" type="number" inputmode="numeric" min="1" max="300"></label><label>bis (km)<input id="g2" type="number" inputmode="numeric" min="1" max="300"></label><label id="g3w"><span id="g3l">Jahresziel (km)</span><input id="g3" type="number" inputmode="numeric" min="1" max="20000"></label></div><div class="tag">Wochenband aus dem Winterplan (45 bis 55 km). Das Jahresziel gilt für das laufende Jahr, frühere Jahre behalten ihres. Gespeichert in der Datenbank, gilt also auch in der Home-App.</div></details></div>
   <div class="kpis" id="kpis" data-tab="laeufe" style="margin-bottom:12px"></div>
-  <div class="card" data-tab="rueck"><h2>Kilometer pro Woche (letzte 12 Wochen)</h2><div id="weeks"></div><div class="tag">Rosa Punkt: laufende Woche. Streifen: Wochenband.</div></div>
-  <div class="card" data-tab="rueck"><h2>Intensität pro Woche<span class="pill">vorläufig</span></h2>
-    <div class="leg"><span><i style="background:var(--ok)"></i>locker</span><span><i style="background:var(--mid)"></i>mittel</span><span><i style="background:var(--hr)"></i>hart</span></div>
-    <div id="zones"></div><div class="tag" id="zsum" style="margin-top:6px"></div>
+  <div class="card" data-tab="rueck"><h2>Letzte <span class="hl p">12 Wochen</span></h2><div id="weeks"></div><div class="tag">Unten: Kalenderwoche. Rosa Streifen: Wochenband. Gelb: laufende Woche.</div></div>
+  <div class="card" data-tab="rueck"><h2><span class="hl p">Wie hart?</span><span class="pill">vorläufig</span></h2>
+    <div class="leg"><span><i class="sw1"></i>locker</span><span><i class="sw2"></i>mittel</span><span><i class="sw3"></i>hart</span></div>
+    <svg id="hardbar" viewBox="0 0 340 74" width="100%"></svg><div id="zones"></div><div class="tag" id="zsum" style="margin-top:6px"></div>
     <div class="zset"><label>Locker bis (bpm)<input id="z1" type="number" inputmode="numeric" min="80" max="200"></label><label>Mittel bis (bpm)<input id="z2" type="number" inputmode="numeric" min="80" max="200"></label></div>
     <details><summary class="tag" style="cursor:pointer">Zonen: Hinweise ›</summary><div class="tag">Strava-Zonen: Z2 bis 138, Z3 139–151, ab 152 hart. Gelten bis zum 30-min-Test im Jänner, danach hier anpassen. Die Werte liegen in der Datenbank und gelten für App und Projekt. Zählt nur Zeit in Bewegung. Auf Trails liegt der Puls bei gleichem Gefühl oft höher.</div></details></div>
   <div class="card" data-tab="rueck"><h2>Ziel: 5 km unter 22:30<span class="pill">Schätzung</span></h2>
@@ -204,9 +189,7 @@ html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
   <div class="row"><button class="ghost" id="back">← Zurück</button><div class="nav2"><button id="prevb" aria-label="Älterer Lauf">‹ älter</button><button id="nextb" aria-label="Neuerer Lauf">neuer ›</button></div></div><div class="tag" id="dsub" style="text-align:left;margin-top:6px"></div>
   <h1 id="dt" style="margin-top:10px"></h1><div class="m" id="dfz" style="margin-bottom:8px"></div>
   <div class="kpis" id="dk"></div>
-  <div class="card" style="margin-top:12px"><h2>Höhe (m)</h2><div id="c_alt"></div></div>
-  <div class="card"><h2>Herzfrequenz (bpm)</h2><div id="c_hr"></div></div>
-  <div class="card"><h2>Pace (min/km, Stillstand ausgeblendet)</h2><div id="c_pace"></div></div>
+  <div class="card" style="margin-top:12px"><h2><span class="hl p">Auf und ab</span>, nach Tempo gefärbt</h2><div class="leg" id="pleg"></div><div id="c_alt"></div></div>
   <div class="card" id="fbcard"></div>
   <div class="card"><h2>Karte</h2><div id="c_map"></div><div class="tag" style="margin-top:6px">Kartenkacheln lädt dein Handy direkt von OpenStreetMap; der Dienst sieht den angezeigten Ausschnitt. © OpenStreetMap-Mitwirkende.</div></div>
   <div class="card hidden" id="same"><h2>Gleiche Strecke<span class="pill" id="rname"></span></h2>
@@ -219,7 +202,7 @@ html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
 
 </div>
 <div class="toast" id="toast" role="status"></div>
-<div class="looks" id="looks"><button data-l="h">Laufheft</button><button data-l="b">Schlicht</button><button class="ghost" id="out">Abmelden</button></div>
+<div class="looks" id="looks"><button class="ghost" id="out">Abmelden</button></div>
 <div class="tag" id="ver" style="text-align:center;padding:0 0 18px"></div>
 <script src="vendor/supabase-js-2.121.0.js"></script>
 <script src="vendor/leaflet-1.9.4.js"></script>
@@ -229,7 +212,7 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.17';
+const APP_VERSION='2026-12-30.18';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES={e:138,m:151};
@@ -334,13 +317,15 @@ function renderGoals(weeks){
   <div class="gl"><span class="big">${de(yk)} km</span><span>Jahr · Ziel ${de(yGoal())}</span></div>
   <div class="pb"><i style="width:${yp(yk)}"></i><b style="left:${yp(soll)}"></b><u style="left:${yp(yk)}"></u></div><div class="tag">${yk>=yGoal()?'Jahresziel erreicht, '+de(yk-yGoal())+' km darüber.':'Soll heute '+de(soll)+' km, du liegst '+(dy>=0?de(dy)+' km vorn':de(-dy)+' km zurück')+'.'}</div>`;
 }
+function isoKW(k){const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+3-((d.getUTCDay()+6)%7));const y=new Date(Date.UTC(d.getUTCFullYear(),0,4));return 1+Math.round(((d-y)/86400000-3+((y.getUTCDay()+6)%7))/7)}
 function renderCurve(weeks){
-  const w=weeks.slice(-12),W=700,H=150,P=24,mx=Math.max(...w.map(x=>x[1]),GOALS.hi)*1.1,n=w.length,X=i=>P+i*(W-2*P)/(n-1),Y=v=>H-v/mx*H;
-  const full=w.slice(0,-1),pts=full.map((x,i)=>X(i).toFixed(1)+','+Y(x[1]).toFixed(1)),li=n-1;
-  const band=`<rect x="0" y="${Y(GOALS.hi)}" width="${W}" height="${Y(GOALS.lo)-Y(GOALS.hi)}" fill="var(--acc)" opacity=".13" rx="8"/>`;
-  const area=`<polygon points="${X(0)},${H} ${pts.join(' ')} ${X(n-2).toFixed(1)},${H}" fill="var(--acc)" opacity=".18"/>`;
-  const labels=[0,Math.floor(n/2),n-1].map(i=>`<text x="${X(i)}" y="${H+34}" fill="var(--mut)" font-size="32" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${w[i][0].slice(8)}.${w[i][0].slice(5,7)}.</text>`).join('');
-  $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${H+42}">${band}${area}<polyline fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/><line x1="${X(n-2)}" y1="${Y(w[n-2][1])}" x2="${X(li)}" y2="${Y(w[li][1])}" stroke="var(--warm)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>${full.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x[1])}" r="5" fill="var(--acc)"/>`).join('')}<circle cx="${X(li)}" cy="${Y(w[li][1])}" r="9" fill="var(--warm)" stroke="var(--card)" stroke-width="4"/>${w.map((x,i)=>`<circle class="hit" data-wk="${x[0]}" cx="${X(i)}" cy="${Y(x[1])}" r="26" fill="transparent" style="cursor:pointer"/>`).join('')}${labels}</svg>`;
+  const w=weeks.slice(-12),n=w.length,W=700,H=190,top=44,mx=Math.max(...w.map(x=>x[1]),GOALS.hi)*1.08,Y=v=>top+H-v/mx*H,sl=W/n,bw=sl-14;
+  let b=`<rect x="0" y="${Y(GOALS.hi)}" width="${W}" height="${Y(GOALS.lo)-Y(GOALS.hi)}" fill="#ff4d86" opacity=".2" class="rough"/><path d="M0 ${Y(GOALS.lo)}H${W}M0 ${Y(GOALS.hi)}H${W}" stroke="#ff4d86" stroke-width="3" stroke-dasharray="9 7" fill="none" filter="url(#rough2)"/><g class="rough">`;
+  w.forEach((x,i)=>{const cur=i===n-1,h=Math.max(2,x[1]/mx*H),xx=i*sl+7,y=top+H-h;
+    b+=`<rect x="${xx}" y="${y}" width="${bw}" height="${h}" fill="${cur?'#fff05a':'url(#hatch)'}" stroke="#23306b" stroke-width="${cur?3:2}"${cur?' stroke-dasharray="7 5"':''}/>`});
+  b+='</g>';
+  w.forEach((x,i)=>{const cx=i*sl+sl/2,y=Y(x[1]);b+=`<text x="${cx}" y="${y-6}" text-anchor="middle" font-size="34" font-weight="700" fill="#23306b" transform="rotate(${((rnd(i+3)-.5)*8).toFixed(1)} ${cx} ${y-6})">${Math.round(x[1])}</text><text x="${cx}" y="${top+H+40}" text-anchor="middle" font-size="34" fill="var(--mut)">${isoKW(x[0])}</text><rect class="hit" data-wk="${x[0]}" x="${i*sl}" y="0" width="${sl}" height="${top+H+54}" fill="transparent" style="cursor:pointer"/>`});
+  $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${top+H+54}">${b}</svg>`;
   for(const c of $('weeks').querySelectorAll('.hit'))c.onclick=()=>goWeek(c.dataset.wk);
 }
 async function saveGoals(){const lo=+$('g1').value,hi=+$('g2').value,y=+$('g3').value;if(!(lo>0&&hi>=lo&&y>0)){toast('Ungültig: „bis“ muss mindestens „von“ sein.');return}
@@ -398,10 +383,13 @@ async function renderZones(){
   const mx=Math.max(...rows.map(r=>r[1]+r[2]+r[3]),1)*1.12,W=700,H=190,bw=W/rows.length,FS=34;
   $('zones').innerHTML=`<svg viewBox="0 0 ${W} ${H+FS+10}">`+rows.map(([k,e,m,h],i)=>{
     const tot=e+m+h,x=i*bw+4,w=bw-8;let y=H;const seg=(v,c)=>{const hh=v/mx*H;y-=hh;return hh>0?`<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${hh.toFixed(1)}" fill="${c}"/>`:''};
-    return seg(e,'var(--ok)')+seg(m,'var(--mid)')+seg(h,'var(--hr)')+(false?`<text x="${x+w/2}" y="${(y-4).toFixed(1)}" fill="var(--mut)" font-size="${FS-4}" text-anchor="middle">${Math.round(tot/60)}</text>`:'')+`<text x="${i===rows.length-1?x+w:x+w/2}" y="${H+FS}" fill="var(--mut)" font-size="${FS-6}" text-anchor="${i===rows.length-1?'end':'middle'}">${i%3===(rows.length-1)%3?k.slice(8)+'.'+k.slice(5,7):''}</text><rect class="hit" data-wk="${k}" x="${i*bw}" y="0" width="${bw}" height="${H+FS+10}" fill="transparent" style="cursor:pointer"/>`}).join('')+'</svg>';
+    return seg(e,'url(#hatchB)')+seg(m,'url(#dots)')+seg(h,'#ff4d86')+(false?`<text x="${x+w/2}" y="${(y-4).toFixed(1)}" fill="var(--mut)" font-size="${FS-4}" text-anchor="middle">${Math.round(tot/60)}</text>`:'')+`<text x="${i===rows.length-1?x+w:x+w/2}" y="${H+FS}" fill="var(--mut)" font-size="${FS-6}" text-anchor="${i===rows.length-1?'end':'middle'}">${i%3===(rows.length-1)%3?k.slice(8)+'.'+k.slice(5,7):''}</text><rect class="hit" data-wk="${k}" x="${i*bw}" y="0" width="${bw}" height="${H+FS+10}" fill="transparent" style="cursor:pointer"/>`}).join('')+'</svg>';
   for(const c of $('zones').querySelectorAll('.hit'))c.onclick=()=>goWeek(c.dataset.wk);
   const l4=rows.slice(-4).reduce((a,r)=>[a[0]+r[1],a[1]+r[2],a[2]+r[3]],[0,0,0]),t4=l4[0]+l4[1]+l4[2];
-  $('zsum').textContent=t4?`Letzte 4 Wochen (Minuten in Bewegung): locker ${Math.round(l4[0]/t4*100)} %, mittel ${Math.round(l4[1]/t4*100)} %, hart ${Math.round(l4[2]/t4*100)} %.`:'Keine Pulsdaten.';
+  const hb=$('hardbar');hb.innerHTML='';$('zsum').textContent=t4?'Oben: letzte 4 Wochen. Darunter: je Woche.':'Keine Pulsdaten.';
+  if(t4){const pc=l4.map(v=>Math.round(v/t4*100)),fl=['url(#hatchB)','url(#dots)','#ff4d86'],g=sv(hb,'g',{class:'rough'});let x=2;const full=332;l4.forEach((v,i)=>{const wd=v/t4*full;if(wd>0)sv(g,'rect',{x,y:6,width:wd,height:30,fill:fl[i],stroke:'#23306b','stroke-width':2.4});
+    if(pc[i]>=8)sv(hb,'text',{x:Math.min(Math.max(x+wd/2,30),310),y:66,'text-anchor':'middle','font-size':26,'font-weight':700,fill:'#23306b','font-family':'inherit'},pc[i]+' %');x+=wd})}
+
 }
 function saveZones(){const e=parseInt($('z1').value,10),m=parseInt($('z2').value,10);if(!(e>0&&m>e)){$('zsum').textContent='Ungültig: „mittel bis" muss größer sein als „locker bis".';return}ZONES={...ZONES,e,m};sb.from('app_settings').upsert({key:'zones',value:ZONES,updated_at:new Date().toISOString()},{onConflict:'key'}).then(r=>{if(r&&r.error)toast('Zonen speichern fehlgeschlagen: '+r.error.message)});renderZones();renderGoal()}
 function renderList(){
@@ -434,7 +422,7 @@ async function openRun(id){
   show('detail');window.scrollTo(0,0);CUR=id;renderFb(r);$('dfz').textContent=(FB[id]||{}).fazit||'';
   $('dt').textContent=r.title;$('dsub').textContent=loc(r.start_time);
   renderKpis(r,null);
-  for(const c of['c_alt','c_hr','c_pace','c_map'])$(c).innerHTML='<span class="tag">lädt …</span>';
+  for(const c of['c_alt','c_map'])$(c).innerHTML='<span class="tag">lädt …</span>';
   $('dnote').textContent='';
   let P=[],T=1,note='';
   const {data:sm}=await sb.from('run_summary').select('moving_s,moving_m,gap_s_km,prof').eq('run_id',id).limit(1);
@@ -450,17 +438,13 @@ async function openRun(id){
       if(error){$('dnote').textContent='Fehler: '+error.message;break}
       S=S.concat(data);
     }
-    if(!S.length){for(const c of['c_alt','c_hr','c_pace','c_map'])$(c).innerHTML='<span class="tag">Keine Messpunkte.</span>';return}
+    if(!S.length){for(const c of['c_alt','c_map'])$(c).innerHTML='<span class="tag">Keine Messpunkte.</span>';return}
     const N=Math.min(S.length,500),step=S.length/N;
     for(let i=0;i<N;i++){const lo=Math.floor(i*step),hi=Math.max(lo+1,Math.floor((i+1)*step)),seg=S.slice(lo,hi),avg=k=>{const v=seg.map(s=>s[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};P.push({t:seg[0].t,hr:avg('hr'),alt:avg('alt'),sp:avg('speed'),lat:avg('lat'),lon:avg('lon')})}
     T=S[S.length-1].t||1;note=S.length+' Messpunkte, dargestellt mit '+N+'. Zeitachse = Laufzeit.';
   }
-  $('c_alt').innerHTML=line(P,'alt','var(--alt)',T,v=>Math.round(v),true);
-  $('c_hr').innerHTML=line(P,'hr','var(--hrl)',T,v=>Math.round(v));
-  $('c_pace').innerHTML=line(P.map(p=>({t:p.t,pace:p.sp&&p.sp>0.8?1000/p.sp:null})),'pace','var(--ok)',T,fmtPace,false,true);
+  drawProfile(P,T);
   drawMap(P);
-  attachTip('c_alt',P,'alt',v=>Math.round(v)+' m',T);attachTip('c_hr',P,'hr',v=>Math.round(v)+' bpm',T);
-  attachTip('c_pace',P.map(p=>({t:p.t,pace:p.sp&&p.sp>0.8?1000/p.sp:null})),'pace',v=>fmtPace(v)+' /km',T);
   $('dnote').textContent=note;
 }
 function fbLine(id){const f=FB[id];if(!f||(f.rpe==null&&!f.legs&&!f.note))return '';return `<div class="m" style="margin-top:4px">${[f.rpe!=null?'RPE '+f.rpe:'',f.legs?'Beine '+f.legs:'',f.note||''].filter(Boolean).map(esc).join(' · ')}</div>`}
@@ -474,8 +458,6 @@ async function loadMs(){
 let CURWEEK=null,MS=[];
 function setTab(t){$('app').dataset.t=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0)}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
-(()=>{const set=v=>{document.documentElement.dataset.look=v;try{localStorage.setItem('look2',v)}catch(e){}document.querySelectorAll('#looks button[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===v));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='h'?'#f7f0dd':'#ffffff'};
-  let l='h';try{l=localStorage.getItem('look2')||'h'}catch(e){}if(!['h','b'].includes(l))l='h';set(l);document.querySelectorAll('#looks button[data-l]').forEach(b=>b.onclick=()=>set(b.dataset.l))})();
 const SVGNS='http://www.w3.org/2000/svg';
 function sv(p,t,a,txt){const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
 function renderWeek2(){
@@ -496,10 +478,17 @@ function renderWeek2(){
 function renderYear2(){
   const yk=yearKm(),g=yGoal(),now=new Date(dayKey(new Date())+'T12:00:00Z'),y0=new Date(now.getUTCFullYear()+'-01-01T12:00:00Z'),soll=g*Math.min(1,((now-y0)/86400000+1)/365),mx=Math.max(g,yk);
   $('yrt').innerHTML=`<span class="hl">${de(yk)}</span> von ${de(g)} km`+(yk>=g?' · Ziel erreicht':` · Soll heute ${de(soll)}`);
-  const b=$('yrb');b.innerHTML='';b.setAttribute('class','rough');
-  sv(b,'rect',{x:2,y:6,width:336,height:14,fill:'none',stroke:'var(--mut)','stroke-width':2});
-  sv(b,'rect',{x:3,y:7,width:Math.max(0,334*yk/mx),height:12,fill:'url(#hatch)'});
-  sv(b,'path',{d:`M${2+334*soll/mx} 2 V24`,stroke:'var(--warm)','stroke-width':3});
+  tally($('yrb'),yk,g);$('yrc').textContent='1 Strich = 20 km'+(yk>=g?' · rosa Striche: über dem Ziel':'');
+}
+function rnd(n){const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
+function tally(b,km,goal){
+  b.innerHTML='';const U=20,n=Math.max(Math.ceil(goal/U),Math.ceil(km/U)),full=Math.floor(km/U),part=(km/U)-full,PER=6,bw=56,bh=38,rowh=46;
+  const rows=Math.ceil(n/(5*PER));b.setAttribute('viewBox',`0 0 340 ${rows*rowh+6}`);
+  const gg=sv(b,'g',{filter:'url(#rough2)',fill:'none','stroke-linecap':'round'});
+  for(let i=0;i<n;i++){const bn=Math.floor(i/5),k=i%5,bx=(bn%PER)*bw+6,by=Math.floor(bn/PER)*rowh+6,r=rnd(i+1)-.5,on=i<full,pt=i===full&&part>0.05,over=i>=Math.ceil(goal/U)&&on;
+    const col=over?'#ff4d86':'#23306b',op=on||pt?1:.16,h=pt?bh*part:bh;
+    if(k<4){const x=bx+k*10+r*2;sv(gg,'path',{d:`M${x} ${by+(bh-h)+r*3}L${x+r*3} ${by+bh}`,stroke:col,'stroke-opacity':op,'stroke-width':on||pt?3.6:2.2})}
+    else sv(gg,'path',{d:`M${bx-6} ${by+bh-6+r*4}L${bx+44} ${by+6+r*4}`,stroke:on?'#ff4d86':'#23306b','stroke-opacity':op,'stroke-width':on?4:2.2})}
 }
 function renderWeg(){
   const w=$('weg');if(!w||!MS.length)return;w.innerHTML='';
@@ -529,7 +518,6 @@ function drawMap(P){
   try{
     LMAP=L.map('lm',{zoomControl:true,attributionControl:true,scrollWheelZoom:false});
     const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(LMAP);
-    if(matchMedia('(prefers-color-scheme: dark)').matches)$('lm').classList.add('dark-tiles');
     const ll=g.map(p=>[p.lat,p.lon]),col=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#0a7fd0';
     L.polyline(ll,{color:col,weight:5,opacity:.9,lineCap:'round'}).addTo(LMAP);
     L.circleMarker(ll[0],{radius:7,color:'#fff',weight:3,fillColor:'#2ecc71',fillOpacity:1}).addTo(LMAP);
@@ -599,6 +587,35 @@ async function loadSame(r){
   $('rname').textContent=name||(rows.length+' weitere');$('rn').value=name;
   $('rnb').onclick=async()=>{const {error}=await sb.rpc('name_route',{p_run:r.id,p_name:$('rn').value});$('rname').textContent=error?'Fehler':($('rn').value.trim()||rows.length+' weitere')};
   $('same').classList.remove('hidden');
+}
+function drawProfile(P,T){
+  const el=$('c_alt'),A=P.filter(p=>p.alt!=null);if(A.length<2){el.innerHTML='<span class="tag">Keine Höhendaten.</span>';$('pleg').innerHTML='';return}
+  const W=700,FS=30,HA=190,HB=110,GAP=44,top=36;
+  const sp=P.map((p,i)=>{let a=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(P.length-1,i+3);j++){const v=P[j].sp;if(v&&v>0.8){a+=v;n++}}return n?1000/(a/n):null});
+  const pv=sp.filter(x=>x!=null).sort((a,b)=>a-b),q1=pv.length?pv[Math.floor(pv.length/3)]:0,q2=pv.length?pv[Math.floor(pv.length*2/3)]:0;
+  const cls=v=>v==null?0:v<=q1?1:v<=q2?2:3,COL=['#999','#2447c9','#23306b','#e0a800'];
+  const al=A.map(p=>p.alt),mn=Math.min(...al),mx=Math.max(...al),rg=Math.max(mx-mn,12),lo=mn-(rg-(mx-mn))/2;
+  const X=t=>t/T*W,YA=v=>top+HA-(v-lo)/rg*HA;
+  let g='',cur=null,d='';const pts=P.map((p,i)=>({x:X(p.t),y:p.alt!=null?YA(p.alt):null,c:cls(sp[i])}));
+  const flush=()=>{if(d)g+=`<path d="${d}" stroke="${COL[cur]}" ${cur===0?'stroke-dasharray="3 9"':''}/>`};
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(a.y==null||b.y==null)continue;const c=b.c;
+    if(c!==cur){flush();d=`M${a.x.toFixed(1)} ${a.y.toFixed(1)}`;cur=c}
+    d+=`L${b.x.toFixed(1)} ${b.y.toFixed(1)}`}
+  flush();
+  const H2=top+HA+GAP,hv=P.filter(p=>p.hr!=null).map(p=>p.hr),hmn=hv.length?Math.min(...hv):0,hmx=hv.length?Math.max(...hv):1,hr=Math.max(hmx-hmn,10);
+  const YB=v=>H2+HB-(v-hmn)/hr*HB;let hd='',gp=true;for(const p of P){if(p.hr==null){gp=true;continue}hd+=(gp?'M':'L')+X(p.t).toFixed(1)+' '+YB(p.hr).toFixed(1)+' ';gp=false}
+  const tot=H2+HB+FS+14;
+  const ticks=[0,.5,1].map((f,i)=>`<text x="${f*W}" y="${tot-6}" fill="var(--mut)" font-size="${FS}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${esc(fmtT(T*f))}</text>`).join('');
+  el.style.position='relative';
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${tot}" id="psvg"><g class="rough"><path d="M0 ${top+HA+6}H${W}" stroke="var(--line)" stroke-width="2.5" fill="none"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${g}</g></g>
+   <text x="2" y="${FS-4}" fill="var(--tx)" font-size="${FS}">${Math.round(mx)} m</text><text x="${W}" y="${FS-4}" fill="var(--mut)" font-size="${FS}" text-anchor="end">Höhe</text>
+   <text x="2" y="${H2-8}" fill="var(--tx)" font-size="${FS}">Puls ${hv.length?Math.round(hmx):''}</text>
+   <g class="rough"><path d="${hd} L${X(P[P.length-1].t)} ${H2+HB} L0 ${H2+HB} Z" fill="#ffb3d4" opacity=".35" stroke="none"/><path d="${hd}" fill="none" stroke="#34332f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>${ticks}<line id="pcur" y1="${top-6}" y2="${H2+HB}" stroke="var(--warm)" stroke-width="3" style="display:none"/></svg><div class="tip"></div>`;
+  const f=v=>fmtPace(v);$('pleg').innerHTML=pv.length?`<span><i class="pc1"></i>schnell &lt; ${f(q1)}</span><span><i class="pc2"></i>mittel</span><span><i class="pc3"></i>langsam &gt; ${f(q2)}</span><span><i class="pc0"></i>Stillstand</span>`:'';
+  const svg=$('psvg'),cu=$('pcur'),tip=el.querySelector('.tip');
+  const mv=e=>{const r=svg.getBoundingClientRect(),x=Math.min(Math.max((e.clientX-r.left)/r.width,0),1),t=x*T;let bi=0;for(let i=0;i<P.length;i++)if(Math.abs(P[i].t-t)<Math.abs(P[bi].t-t))bi=i;const p=P[bi];
+    cu.setAttribute('x1',X(p.t));cu.setAttribute('x2',X(p.t));cu.style.display='';tip.textContent=fmtT(p.t)+(p.alt!=null?' · '+Math.round(p.alt)+' m':'')+(sp[bi]?' · '+fmtPace(sp[bi])+' /km':'')+(p.hr!=null?' · '+Math.round(p.hr)+' bpm':'');tip.style.display='block'};
+  svg.style.touchAction='pan-y';svg.addEventListener('pointerdown',mv);svg.addEventListener('pointermove',mv);svg.addEventListener('pointerleave',()=>{cu.style.display='none';tip.style.display='none'});
 }
 function attachTip(id,P,key,fmt,T){
   const el=$(id),svg=el.querySelector('svg');if(!svg)return;

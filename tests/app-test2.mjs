@@ -51,6 +51,12 @@ await p.click('#back');await p.click('.run[data-id="r0"]');await p.waitForSelect
 ok('Laufstrecke eingezeichnet (Linie sichtbar)',await p.evaluate(()=>{const sv=document.querySelector('.leaflet-overlay-pane svg'),pa=sv&&sv.querySelector('path');return !!pa&&(pa.getAttribute('d')||'').length>20&&sv.getBoundingClientRect().height>50}));
 await p.click('#back');await p.click('#kpis .kpi[data-k="w0"]');await p.waitForTimeout(300);ok('Antippen Diese Woche filtert Liste',(await p.textContent('#wkf')).includes('Woche ab'));await p.click('.hit >> nth=2');await p.waitForTimeout(200);ok('Kurvenpunkt filtert Woche',(await p.textContent('#wkf')).includes('Woche ab'));
 await p.click('#wkx');await p.click('.run[data-id="r0"]');await p.waitForSelector('#c_map .leaflet-container');
+ok('Laufseite: eine gezeichnete Linie nach Tempo gefärbt mit Legende, Puls darunter, keine Pace-Kurve',await p.evaluate(()=>{const c=document.getElementById('c_alt');return !!c.querySelector('svg')&&new Set([...c.querySelectorAll('svg path[stroke]')].map(e=>e.getAttribute('stroke'))).size>=3&&document.getElementById('pleg').innerText.includes('schnell')&&c.innerText.includes('Puls')&&!document.getElementById('c_pace')&&!document.getElementById('c_hr')}));
+ok('kein Umschalter, kein Dunkelmodus',await p.evaluate(()=>!document.querySelector('#looks [data-l]')&&getComputedStyle(document.documentElement).colorScheme==='light'&&document.documentElement.dataset.look==='h'));
+await p.click('#back');await p.click('#tabs [data-t="start"]');
+ok('Strichliste im Jahr',await p.evaluate(()=>document.querySelectorAll('#yrb path').length>=20));
+await p.click('#tabs [data-t="rueck"]');
+ok('Wochenbalken mit KW, Wie-hart-Balken',await p.evaluate(()=>document.querySelectorAll('#weeks rect.hit').length===12&&document.querySelectorAll('#weeks text').length>=24&&document.querySelectorAll('#hardbar rect').length>=1));
 ok('kein Überlaufen',await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
 ok('keine Fehler',errs.length===0);if(errs.length)console.log(errs);
 await b.close();

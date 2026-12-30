@@ -38,12 +38,12 @@ await p.click('.run[data-id="r0"]');
 await p.waitForFunction(()=>!document.getElementById('c_map').textContent.includes('lädt')&&document.getElementById('dnote').textContent.length>0,{timeout:15000});
 res.samplesCalls=await p.evaluate(()=>window.__calls.filter(c=>c.table==='run_samples').map(c=>c.returned));
 res.note=await p.textContent('#dnote');
-res.paths=await p.$$eval('#c_alt path,#c_hr path,#c_pace path,#c_map path',e=>e.length);
+res.paths=await p.$$eval('#c_alt path,#c_map path',e=>e.length);
 await p.screenshot({path:'/tmp/3_detail.png',fullPage:true});res.detailOverflow=await p.evaluate(()=>[document.documentElement.scrollWidth,window.innerWidth,Math.max(...[...document.querySelectorAll('#detail *')].map(e=>e.getBoundingClientRect().right))]);
-res.kpiLabels=await p.$$eval('#dk .kpi',e=>e.map(x=>x.innerText.replace(/\n/g,' | ')));res.dnote=await p.textContent('#dnote');{const bb=await p.$eval('#c_hr svg',e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]});await p.mouse.move(bb[0]+bb[2]*0.5,bb[1]+bb[3]/2);await p.mouse.down();await p.mouse.move(bb[0]+bb[2]*0.52,bb[1]+bb[3]/2);res.tip=await p.$eval('#c_hr .tip',e=>[e.textContent,getComputedStyle(e).display]);await p.mouse.up();}
+res.kpiLabels=await p.$$eval('#dk .kpi',e=>e.map(x=>x.innerText.replace(/\n/g,' | ')));res.dnote=await p.textContent('#dnote');{const bb=await p.$eval('#c_alt svg',e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]});await p.mouse.move(bb[0]+bb[2]*0.5,bb[1]+bb[3]/2);await p.mouse.down();await p.mouse.move(bb[0]+bb[2]*0.52,bb[1]+bb[3]/2);res.tip=await p.$eval('#c_alt .tip',e=>[e.textContent,getComputedStyle(e).display]);await p.mouse.up();}
 res.same=await p.evaluate(()=>({hidden:document.getElementById('same').classList.contains('hidden'),rows:document.querySelectorAll('#samelist .run').length,txt:document.getElementById('samelist').innerText.slice(0,260)}));await p.fill('#rn','Hauptstrecke');await p.click('#rnb');await p.waitForTimeout(200);res.named=await p.evaluate(()=>window.__named);await p.screenshot({path:'/tmp/4_same.png'});await p.click('#back');await p.click('.run[data-id="r3"]');await p.waitForFunction(()=>document.getElementById('dnote').textContent.includes('Messpunkte, dargestellt'));res.fallbackNote=await p.textContent('#dnote');res.sampleCallsR3=await p.evaluate(()=>window.__calls.filter(c=>c.table==='run_samples').length);await p.click('#back');
 await p.click('.run[data-id="r1"]'); await p.waitForTimeout(300);
-res.noSamples=await p.textContent('#c_hr');
+res.noSamples=await p.textContent('#c_alt');
 await p.click('#back');
 res.xssFired=await p.evaluate(()=>window.__xss===1);
 res.xssTitleShown=(await p.$$eval('.run .t',e=>e.map(x=>x.textContent))).some(t=>t.includes('<img'));
