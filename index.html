@@ -460,8 +460,8 @@ async function loadMs(){
 let CURWEEK=null,MS=[];
 function setTab(t){$('app').dataset.t=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0)}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
-(()=>{const set=v=>{document.documentElement.dataset.look=v;try{localStorage.setItem('look2',v)}catch(e){}document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('on',b.dataset.l===v));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='h'?'#f7f0dd':'#ffffff'};
-  let l='h';try{l=localStorage.getItem('look2')||'h'}catch(e){}if(!['h','b'].includes(l))l='h';set(l);document.querySelectorAll('#looks button').forEach(b=>b.onclick=()=>set(b.dataset.l))})();
+(()=>{const set=v=>{document.documentElement.dataset.look=v;try{localStorage.setItem('look2',v)}catch(e){}document.querySelectorAll('#looks button[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===v));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='h'?'#f7f0dd':'#ffffff'};
+  let l='h';try{l=localStorage.getItem('look2')||'h'}catch(e){}if(!['h','b'].includes(l))l='h';set(l);document.querySelectorAll('#looks button[data-l]').forEach(b=>b.onclick=()=>set(b.dataset.l))})();
 const SVGNS='http://www.w3.org/2000/svg';
 function sv(p,t,a,txt){const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
 function renderWeek2(){
