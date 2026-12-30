@@ -17,6 +17,7 @@ const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String
 await p.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({contentType:'text/javascript',body:stub}));
 await p.route('https://app.test/**',r=>r.fulfill({contentType:'text/html',body:html}));
 await p.route('https://app.test/vendor/**',r=>r.fulfill({contentType:'text/javascript',body:stub}));
+await p.route('https://app.test/pip/**',r=>r.fulfill({contentType:'image/svg+xml',body:fs.readFileSync(here('..'+new URL(r.request().url()).pathname))}));
 await p.route('https://app.test/sw.js',r=>r.fulfill({contentType:'text/javascript',body:'// leer'}));
 await p.addInitScript(`window.__DB=${JSON.stringify({runs,run_samples:samples,run_feedback:[{run_id:'r0',rpe:3,legs:'leicht müde',note:null,fazit:null}]})};`);
 const res={};
@@ -28,7 +29,7 @@ res.wrongPwMsg=await p.textContent('#lerr'); res.stillLogin=await p.isVisible('#
 await p.screenshot({path:'/tmp/1_wrongpw.png'});
 await p.fill('#pw','richtig');await p.click('#go');
 await p.waitForSelector('#app:not(.hidden)');await p.addStyleTag({content:'html #app[data-t] [data-tab]{display:block!important}'});await p.waitForSelector('.run');await p.waitForTimeout(500);await p.screenshot({path:'/tmp/home.png',fullPage:true});
-res.bigSvgs=await p.evaluate(()=>[...document.querySelectorAll('#app svg')].filter(v=>!v.closest('#horizon,#weg,#yrb,#hardbar,#zones,#weeks,#cal,#c_alt,#c_map,#goalchart,.stamp,.brand,defs')&&v.getBoundingClientRect().width>100).map(v=>v.outerHTML.slice(0,80)));if(res.bigSvgs.length)errs.push('Zu große SVG: '+res.bigSvgs.join('|'));res.lastrun=await p.textContent('#lastrun');res.kpis=await p.$$eval('#kpis .kpi b',e=>e.map(x=>x.textContent));
+res.bigImgs=await p.evaluate(()=>[...document.querySelectorAll('#app img')].filter(v=>v.getBoundingClientRect().width>100).map(v=>v.src));if(res.bigImgs.length)errs.push('Zu großes Bild: '+res.bigImgs.join('|'));res.bigSvgs=await p.evaluate(()=>[...document.querySelectorAll('#app svg')].filter(v=>!v.closest('#horizon,#weg,#yrb,#hardbar,#zones,#weeks,#cal,#c_alt,#c_map,#goalchart,.stamp,.brand,defs')&&v.getBoundingClientRect().width>100).map(v=>v.outerHTML.slice(0,80)));if(res.bigSvgs.length)errs.push('Zu große SVG: '+res.bigSvgs.join('|'));res.lastrun=await p.textContent('#lastrun');res.kpis=await p.$$eval('#kpis .kpi b',e=>e.map(x=>x.textContent));
 res.runCount=res.kpis[2]; res.weekBars=await p.$$eval('#weeks rect',e=>e.length);
 res.firstRows=await p.$$eval('.run .t',e=>e.slice(0,3).map(x=>x.textContent));
 res.months=await p.$$eval('#mon option',e=>e.length);
