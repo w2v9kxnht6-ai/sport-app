@@ -87,7 +87,7 @@ html[data-look="b"] .tbl .r{border-top:1px solid #d5d5d8}html[data-look="b"] .tb
 html[data-look="b"] .leaflet-container{border-radius:0}html[data-look="b"] #c_map .lm{border-radius:0}
 .looks{display:flex;gap:8px;justify-content:center;padding:6px 0 4px}.looks button{width:auto;min-height:36px;padding:4px 14px;background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:99px;font-weight:600}.looks button.on{color:var(--tx);border-color:var(--tx)}
 /* Laufheft */
-.pip,.stamp{display:none}.rough{}
+html:not([data-look="h"]) .stamp,html:not([data-look="h"]) .pip{display:none!important}
 #tabs{display:flex;gap:6px;font-size:15px;flex-wrap:wrap;margin:6px 0 16px}#tabs button{width:auto;min-height:40px;padding:2px 10px;background:transparent;color:var(--tx);border:1.5px solid var(--line);border-radius:99px;font-weight:600}#tabs button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 #app:not([data-t="start"]) [data-tab="start"],#app:not([data-t="rueck"]) [data-tab="rueck"],#app:not([data-t="laeufe"]) [data-tab="laeufe"],#app:not([data-t="ziele"]) [data-tab="ziele"]{display:none!important}
 .lastkm{font-size:46px;line-height:.95;font-weight:700;letter-spacing:-.02em}.lastkm small{font-size:20px;font-weight:400;margin-left:4px}
@@ -135,6 +135,17 @@ html[data-look="h"] .toast{background:var(--tx);color:var(--bg)}
 html[data-look="h"] #detail{position:relative}html[data-look="h"] #dt{padding-right:50px}
 html[data-look="h"] .tag,html[data-look="h"] label{color:var(--mut)}
 html[data-look="h"] .brand{display:none}
+
+/* größere Schrift, kräftiger Kontrast */
+body{font-size:19px}
+h2{font-size:17px}.tag,.m,label,.kpi span,.leg,.run .m,.lab,.pill,.tip,.tbl .hd,.brand small,.looks button{font-size:17px}
+.ms{font-size:18px}.tbl .r{font-size:18px}#tabs{font-size:18px}.kpi b{font-size:22px}
+:root{--mut:#454d5c}
+html[data-look="b"]{--mut:#33333a}
+html[data-look="h"]{--mut:#34332f}
+html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
+.pl span,.ms span{font-size:18px}
+#plannew{white-space:nowrap;flex:none;width:auto}#plan h2{white-space:nowrap}.pl b{font-size:20px}
 </style>
 </head>
 <body>
@@ -162,9 +173,9 @@ html[data-look="h"] .brand{display:none}
   <div class="row" style="margin-bottom:2px"><div><div class="tag" id="hdate"></div><h1>Mein <span class="hl">Laufheft</span></h1></div></div>
   <div id="tabs"><button data-t="start" class="on">Heft</button><button data-t="rueck">Rückblick</button><button data-t="laeufe">Läufe</button><button data-t="ziele">Ziele</button></div>
   <div class="card last hidden" id="lastrun" data-tab="start"></div>
-  <div class="card" id="plan" data-tab="start"><div class="row"><h2 style="margin:0">Nächster Lauf</h2><button class="ghost" id="plannew" style="padding:4px 10px;min-height:36px">+ Eintrag</button></div><div id="planlist"></div><div id="planform" class="hidden"></div></div>
   <div class="card" id="wk2" data-tab="start" style="cursor:pointer"><h2>Diese Woche</h2><div id="wk2t" style="font-size:30px;line-height:1.1"></div><svg id="horizon" viewBox="0 0 340 118" width="100%" style="margin-top:6px"></svg></div>
-  <div class="card" id="mscard" data-tab="start"><h2>Weg zu 22:30</h2><svg id="weg" viewBox="0 0 340 100" width="100%" style="overflow:visible;margin-top:14px"></svg><div id="wegtxt" style="margin-top:4px"></div><div id="ms" style="margin-top:8px"></div></div>
+  <div class="card" id="mscard" data-tab="start"><h2>Weg zu 22:30</h2><svg id="weg" viewBox="0 0 340 100" width="100%" style="overflow:visible;margin-top:14px"></svg><div id="wegtxt" style="margin-top:4px"></div><details id="msdet" style="margin-top:6px"><summary class="tag" style="cursor:pointer">Meilensteine und Prognose ›</summary><div id="wegx" style="margin:6px 0"></div><div id="ms"></div></details></div>
+  <div class="card" id="plan" data-tab="start"><div class="row"><h2 style="margin:0">Nächster Lauf</h2><button class="ghost" id="plannew" style="padding:4px 10px;min-height:36px">+ Eintrag</button></div><div id="planlist"></div><div id="planform" class="hidden"></div></div>
   <div class="card" id="yr" data-tab="start"><h2>Jahr</h2><div id="yrt"></div><svg id="yrb" viewBox="0 0 340 26" width="100%"></svg></div>
   <div class="card" data-tab="ziele"><h2>Meine Ziele</h2><div id="goals" style="cursor:pointer"></div>
     <details id="gdet" style="margin-top:10px"><summary class="tag" style="cursor:pointer">Ziele ändern</summary><div class="zset"><label>Woche von (km)<input id="g1" type="number" inputmode="numeric" min="1" max="300"></label><label>bis (km)<input id="g2" type="number" inputmode="numeric" min="1" max="300"></label><label id="g3w"><span id="g3l">Jahresziel (km)</span><input id="g3" type="number" inputmode="numeric" min="1" max="20000"></label></div><div class="tag">Wochenband aus dem Winterplan (45 bis 55 km). Das Jahresziel gilt für das laufende Jahr, frühere Jahre behalten ihres. Gespeichert in der Datenbank, gilt also auch in der Home-App.</div></details></div>
@@ -217,7 +228,7 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.11';
+const APP_VERSION='2026-12-30.13';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES={e:138,m:151};
@@ -291,7 +302,7 @@ function renderApp(){
   for(const r of RUNS){const d=new Date(dayKey(r.start_time)+'T12:00:00Z');const dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);const k=d.toISOString().slice(0,10);wk[k]=(wk[k]||0)+r.distance_m/1000}
   const last=new Date(dayKey(new Date())+'T12:00:00Z');last.setUTCDate(last.getUTCDate()-((last.getUTCDay()+6)%7));
   const weeks=[];for(let i=15;i>=0;i--){const d=new Date(last);d.setUTCDate(d.getUTCDate()-7*i);const k=d.toISOString().slice(0,10);weeks.push([k,wk[k]||0])}
-  const L=RUNS[0],lr=$('lastrun');lr.innerHTML=`<div class="lab">Zuletzt · ${esc(new Date(L.start_time).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',weekday:'short',day:'2-digit',month:'2-digit'}))}</div><div class="lastkm"><span class="hl">${(L.distance_m/1000).toFixed(1).replace('.',',')}</span><small>km</small></div><div style="margin-top:6px">${ampel(L)}${esc(L.title)}</div><div class="m">${fmtT(L.duration_s)} · ${fmtPace(L.duration_s/(L.distance_m/1000))} /km${L.avg_hr?' · Ø '+Math.round(L.avg_hr)+' bpm':''}</div>${fbLine(L.id)}${(FB[L.id]||{}).fazit?`<div style="margin-top:6px">„${esc(FB[L.id].fazit)}“ <span class="tag">→ ganzer Lauf</span></div>`:'<div class="tag" style="margin-top:4px">→ ganzer Lauf</div>'}`;lr.classList.remove('hidden');lr.onclick=()=>openRun(L.id);
+  const L=RUNS[0],lr=$('lastrun');lr.innerHTML=`<div class="lab">Zuletzt · ${esc(new Date(L.start_time).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',weekday:'short',day:'2-digit',month:'2-digit'}))}</div><div class="lastkm"><span class="hl">${(L.distance_m/1000).toFixed(1).replace('.',',')}</span><small>km</small></div><div style="margin-top:6px">${ampel(L)}${esc(L.title)}</div><div class="m">${fmtT(L.duration_s)} · ${fmtPace(L.duration_s/(L.distance_m/1000))} /km${L.avg_hr?' · Ø '+Math.round(L.avg_hr)+' bpm':''}</div>${fbLine(L.id)}${(FB[L.id]||{}).fazit?`<div style="margin-top:6px">„${esc(FB[L.id].fazit)}“</div>`:''}`;lr.classList.remove('hidden');lr.onclick=()=>openRun(L.id);
   const cur=weeks[weeks.length-1][1],prev=weeks[weeks.length-2][1];
   $('kpis').innerHTML=[[cur.toFixed(1)+' km','Diese Woche ›','w0'],[prev.toFixed(1)+' km','Vorwoche ›','w1'],[RUNS.filter(r=>dayKey(r.start_time).slice(0,4)===dayKey(new Date()).slice(0,4)).length,'Läufe '+dayKey(new Date()).slice(0,4)]].map(([a,b,k])=>`<div class="kpi" ${k?`data-k="${k}"`:''} style="cursor:pointer"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   for(const el of $('kpis').querySelectorAll('.kpi'))el.onclick=()=>{const k=el.dataset.k;if(k==='w0')goWeek(weeks[weeks.length-1][0]);else if(k==='w1')goWeek(weeks[weeks.length-2][0]);else goList(null)};
@@ -327,8 +338,8 @@ function renderCurve(weeks){
   const full=w.slice(0,-1),pts=full.map((x,i)=>X(i).toFixed(1)+','+Y(x[1]).toFixed(1)),li=n-1;
   const band=`<rect x="0" y="${Y(GOALS.hi)}" width="${W}" height="${Y(GOALS.lo)-Y(GOALS.hi)}" fill="var(--acc)" opacity=".13" rx="8"/>`;
   const area=`<polygon points="${X(0)},${H} ${pts.join(' ')} ${X(n-2).toFixed(1)},${H}" fill="var(--acc)" opacity=".18"/>`;
-  const labels=[0,Math.floor(n/2),n-1].map(i=>`<text x="${X(i)}" y="${H+22}" fill="var(--mut)" font-size="16" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${w[i][0].slice(8)}.${w[i][0].slice(5,7)}.</text>`).join('');
-  $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${H+30}">${band}${area}<polyline fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/><line x1="${X(n-2)}" y1="${Y(w[n-2][1])}" x2="${X(li)}" y2="${Y(w[li][1])}" stroke="var(--warm)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>${full.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x[1])}" r="5" fill="var(--acc)"/>`).join('')}<circle cx="${X(li)}" cy="${Y(w[li][1])}" r="9" fill="var(--warm)" stroke="var(--card)" stroke-width="4"/>${w.map((x,i)=>`<circle class="hit" data-wk="${x[0]}" cx="${X(i)}" cy="${Y(x[1])}" r="26" fill="transparent" style="cursor:pointer"/>`).join('')}${labels}</svg>`;
+  const labels=[0,Math.floor(n/2),n-1].map(i=>`<text x="${X(i)}" y="${H+34}" fill="var(--mut)" font-size="32" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${w[i][0].slice(8)}.${w[i][0].slice(5,7)}.</text>`).join('');
+  $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${H+42}">${band}${area}<polyline fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/><line x1="${X(n-2)}" y1="${Y(w[n-2][1])}" x2="${X(li)}" y2="${Y(w[li][1])}" stroke="var(--warm)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>${full.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x[1])}" r="5" fill="var(--acc)"/>`).join('')}<circle cx="${X(li)}" cy="${Y(w[li][1])}" r="9" fill="var(--warm)" stroke="var(--card)" stroke-width="4"/>${w.map((x,i)=>`<circle class="hit" data-wk="${x[0]}" cx="${X(i)}" cy="${Y(x[1])}" r="26" fill="transparent" style="cursor:pointer"/>`).join('')}${labels}</svg>`;
   for(const c of $('weeks').querySelectorAll('.hit'))c.onclick=()=>goWeek(c.dataset.wk);
 }
 async function saveGoals(){const lo=+$('g1').value,hi=+$('g2').value,y=+$('g3').value;if(!(lo>0&&hi>=lo&&y>0)){toast('Ungültig: „bis“ muss mindestens „von“ sein.');return}
@@ -364,7 +375,7 @@ function renderGoal(){
   if(last&&$('gbest'))$('gbest').onclick=()=>openRun(last.id);
   // Streudiagramm
   const pts=hard.concat(mid);if(!pts.length){$('goalchart').innerHTML='';return}
-  const W=700,H=220,FS=20,t0=new Date('2026-01-01'),t1=new Date(Math.max(Date.now(),new Date(pts[pts.length-1].t)));
+  const W=700,H=220,FS=34,t0=new Date('2026-01-01'),t1=new Date(Math.max(Date.now(),new Date(pts[pts.length-1].t)));
   const ymin=1300,ymax=Math.max(1620,...pts.map(p=>p.sec+30)),X=d=>(d-t0)/(t1-t0)*(W-40)+20,Y=v=>(v-ymin)/(ymax-ymin)*H;
   let g=`<line x1="0" x2="${W}" y1="${Y(TARGET)}" y2="${Y(TARGET)}" stroke="var(--acc)" stroke-dasharray="8 6"/><text x="${W-4}" y="${Y(TARGET)-6}" fill="var(--acc)" font-size="${FS}" text-anchor="end">22:30</text>`;
   for(const v of [1380,1500,1620]){if(v<=ymax)g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="4" y="${Y(v)-4}" fill="var(--mut)" font-size="${FS-4}">${mm(v)}</text>`}
@@ -383,10 +394,10 @@ async function renderZones(){
   if(error){$('zones').innerHTML='<span class="tag">Fehler: '+esc(error.message)+'</span>';return}
   const by={};for(const r of data)by[r.week]=r;
   const rows=WEEKKEYS.map(k=>{const r=by[k]||{};return[k,+r.easy_s||0,+r.mid_s||0,+r.hard_s||0]});
-  const mx=Math.max(...rows.map(r=>r[1]+r[2]+r[3]),1)*1.12,W=700,H=190,bw=W/rows.length,FS=20;
+  const mx=Math.max(...rows.map(r=>r[1]+r[2]+r[3]),1)*1.12,W=700,H=190,bw=W/rows.length,FS=34;
   $('zones').innerHTML=`<svg viewBox="0 0 ${W} ${H+FS+10}">`+rows.map(([k,e,m,h],i)=>{
     const tot=e+m+h,x=i*bw+4,w=bw-8;let y=H;const seg=(v,c)=>{const hh=v/mx*H;y-=hh;return hh>0?`<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${hh.toFixed(1)}" fill="${c}"/>`:''};
-    return seg(e,'var(--ok)')+seg(m,'var(--mid)')+seg(h,'var(--hr)')+(tot?`<text x="${x+w/2}" y="${(y-4).toFixed(1)}" fill="var(--mut)" font-size="${FS-4}" text-anchor="middle">${Math.round(tot/60)}</text>`:'')+`<text x="${x+w/2}" y="${H+FS}" fill="var(--mut)" font-size="${FS-6}" text-anchor="middle">${k.slice(8)}.${k.slice(5,7)}</text><rect class="hit" data-wk="${k}" x="${i*bw}" y="0" width="${bw}" height="${H+FS+10}" fill="transparent" style="cursor:pointer"/>`}).join('')+'</svg>';
+    return seg(e,'var(--ok)')+seg(m,'var(--mid)')+seg(h,'var(--hr)')+(tot&&i>=rows.length-4?`<text x="${x+w/2}" y="${(y-4).toFixed(1)}" fill="var(--mut)" font-size="${FS-4}" text-anchor="middle">${Math.round(tot/60)}</text>`:'')+`<text x="${x+w/2}" y="${H+FS}" fill="var(--mut)" font-size="${FS-6}" text-anchor="middle">${i%3===(rows.length-1)%3?k.slice(8)+'.'+k.slice(5,7):''}</text><rect class="hit" data-wk="${k}" x="${i*bw}" y="0" width="${bw}" height="${H+FS+10}" fill="transparent" style="cursor:pointer"/>`}).join('')+'</svg>';
   for(const c of $('zones').querySelectorAll('.hit'))c.onclick=()=>goWeek(c.dataset.wk);
   const l4=rows.slice(-4).reduce((a,r)=>[a[0]+r[1],a[1]+r[2],a[2]+r[3]],[0,0,0]),t4=l4[0]+l4[1]+l4[2];
   $('zsum').textContent=t4?`Letzte 4 Wochen (Minuten in Bewegung): locker ${Math.round(l4[0]/t4*100)} %, mittel ${Math.round(l4[1]/t4*100)} %, hart ${Math.round(l4[2]/t4*100)} %.`:'Keine Pulsdaten.';
@@ -468,15 +479,15 @@ function renderWeek2(){
   if(!CURWEEK)return;const h=$('horizon');h.innerHTML='';
   const days=['Mo','Di','Mi','Do','Fr','Sa','So'],mon=new Date(CURWEEK+'T12:00:00Z'),keys=days.map((_,i)=>{const d=new Date(mon);d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10)});
   const km=keys.map(k=>RUNS.filter(r=>dayKey(r.start_time)===k).reduce((a,r)=>a+r.distance_m/1000,0));
-  const plan=keys.map(k=>{const p=PLAN.find(x=>x.plan_date===k);if(!p)return 0;const m=String(p.title).match(/(\d+(?:[.,]\d+)?)\s*km/);return m?parseFloat(m[1].replace(',','.')):8});
-  const tot=km.reduce((a,b)=>a+b,0),td=dayKey(new Date()),mx=Math.max(14,...km,...plan),sc=72/mx;
+  const plan=keys.map(k=>{const p=PLAN.find(x=>x.plan_date===k);return p?planKm(p)||{small:true}:null});
+  const tot=km.reduce((a,b)=>a+b,0),td=dayKey(new Date()),mx=Math.max(14,...km,...plan.map(x=>x&&x.v||0)),sc=72/mx;
   $('wk2t').innerHTML=`<span class="hl">${tot.toFixed(1).replace('.',',')}</span> <span class="tag">von ${GOALS.lo}–${GOALS.hi} km</span>`;
   sv(h,'path',{d:'M4 98 H336',stroke:'var(--mut)','stroke-width':2,class:'rough'});
   days.forEach((d,i)=>{const cx=30+i*46,v=km[i],pv=plan[i];
-    if(v>0){const y=98-v*sc;sv(h,'path',{d:`M${cx-22} 98 L${cx} ${y} L${cx+22} 98Z`,fill:'url(#hatch)',stroke:'var(--tx)','stroke-width':2.4,class:'rough'});sv(h,'text',{x:cx,y:y-5,'text-anchor':'middle','font-size':13,fill:'var(--tx)','font-family':'inherit'},v.toFixed(1).replace('.',','))}
-    else if(pv>0&&keys[i]>=td){const y=98-pv*sc;sv(h,'path',{d:`M${cx-22} 98 L${cx} ${y} L${cx+22} 98`,fill:'none',stroke:'var(--warm)','stroke-width':2.4,'stroke-dasharray':'5 4',class:'rough'});sv(h,'text',{x:cx,y:y-5,'text-anchor':'middle','font-size':12,fill:'var(--warm)','font-family':'inherit'},'~'+String(pv).replace('.',','))}
+    if(v>0){const y=98-v*sc;sv(h,'path',{d:`M${cx-22} 98 L${cx} ${y} L${cx+22} 98Z`,fill:'url(#hatch)',stroke:'var(--tx)','stroke-width':2.4,class:'rough'});sv(h,'text',{x:cx,y:y-5,'text-anchor':'middle','font-size':19,fill:'var(--tx)','font-family':'inherit'},v.toFixed(1).replace('.',','))}
+    else if(pv&&!pv.free&&keys[i]>=td){const y=98-(pv.v||3)*sc;sv(h,'path',{d:`M${cx-22} 98 L${cx} ${y} L${cx+22} 98`,fill:'none',stroke:'var(--warm)','stroke-width':2.4,'stroke-dasharray':'5 4',class:'rough'});sv(h,'text',{x:cx,y:y-5,'text-anchor':'middle','font-size':19,fill:'var(--warm)','font-family':'inherit'},pv.l?'~'+pv.l:'')}
     else sv(h,'path',{d:`M${cx-8} 98 q8 -6 16 0`,fill:'none',stroke:'var(--mut)','stroke-width':1.5,class:'rough'});
-    sv(h,'text',{x:cx,y:114,'text-anchor':'middle','font-size':12,fill:keys[i]===td?'var(--warm)':'var(--mut)','font-family':'inherit','font-weight':keys[i]===td?700:400},d)});
+    sv(h,'text',{x:cx,y:114,'text-anchor':'middle','font-size':19,fill:keys[i]===td?'var(--warm)':'var(--mut)','font-family':'inherit','font-weight':keys[i]===td?700:400},d)});
   $('wk2').onclick=()=>goWeek(CURWEEK);
 }
 function renderYear2(){
@@ -496,11 +507,11 @@ function renderWeg(){
   const li=MS.reduce((a,m,i)=>m.done?i:a,-1);
   if(li>0){let d2=`M${P[0].x} ${P[0].y}`;for(let i=1;i<=li;i++){const a=P[i-1],b=P[i];d2+=` Q${(a.x+b.x)/2} ${a.y+(i%2?-12:12)} ${b.x} ${b.y}`}sv(w,'path',{d:d2,fill:'none',stroke:'var(--warm)','stroke-width':5,'stroke-linecap':'round',opacity:.8,class:'rough'})}
   P.forEach((p,i)=>{sv(w,'circle',{cx:p.x,cy:p.y,r:6,fill:p.m.done?'var(--hlc,#fff05a)':'none',stroke:'var(--tx)','stroke-width':2.2,class:'rough'});
-    const dt=new Date(p.m.sort_date+'T12:00:00Z');sv(w,'text',{x:p.x,y:p.y+(i%2?-12:22),'text-anchor':'middle','font-size':12,fill:'var(--mut)','font-family':'inherit'},mn[dt.getUTCMonth()]+' '+String(dt.getUTCFullYear()).slice(2))});
+    const dt=new Date(p.m.sort_date+'T12:00:00Z');sv(w,'text',{x:p.x,y:p.y+(i%2?-12:22),'text-anchor':'middle','font-size':19,fill:'var(--mut)','font-family':'inherit'},mn[dt.getUTCMonth()]+' '+String(dt.getUTCFullYear()).slice(2))});
   const e=P[n-1];sv(w,'path',{d:`M${e.x} ${e.y-8} V${e.y-30} l14 6 -14 6`,fill:'var(--warm)',stroke:'var(--tx)','stroke-width':2,class:'rough'});
   if(li>=0){const p=P[li];sv(w,'use',{href:'#pip',x:p.x-17,y:p.y-48,width:34,height:40})}
   if(G&&G.length){const cut=new Date(Date.now()-56*86400000),hard=G.filter(p=>p.hr>=ZONES.m+1),last=hard[hard.length-1],h8=hard.filter(p=>p.t>=cut).length,mm=x=>Math.floor(x/60)+':'+String(Math.round(x%60)).padStart(2,'0');
-    $('wegtxt').innerHTML=last?`Letzte harte 5 km <span class="hl p">${mm(last.sec)}</span> (${esc(last.t.toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',day:'2-digit',month:'2-digit'}))}) · noch ${Math.max(0,Math.round(last.sec-1350))} s bis 22:30. ${h8>=3?'Spanne siehe Rückblick.':'Prognose: noch zu unsicher.'}`:'Noch keine harten flachen 5-km-Abschnitte.'}
+    $('wegtxt').innerHTML=last?`<span class="hl p">${mm(last.sec)}</span> · noch ${Math.max(0,Math.round(last.sec-1350))} s`:'Noch keine harten 5 km';$('wegx').textContent=last?`Letzte harte flache 5 km am ${last.t.toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',day:'2-digit',month:'2-digit'})}. ${h8>=3?'Spanne siehe Rückblick.':'Prognose: noch zu unsicher (weniger als 3 harte Abschnitte in 8 Wochen).'}`:''}
 }
 let WKF=null;
 function goWeek(k){const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+6);const b=d.toISOString().slice(0,10);goList({a:k,b,l:'Woche ab '+k.slice(8)+'.'+k.slice(5,7)+'.'})}
@@ -542,14 +553,22 @@ function renderFb(r){
 let PLAN=[];
 async function loadPlan(){
   const today=dayKey(new Date());
-  const {data,error}=await sb.from('plan_items').select('id,plan_date,title,detail,status').gte('plan_date',today).eq('status','geplant').order('plan_date',{ascending:true}).limit(4);
+  const {data,error}=await sb.from('plan_items').select('id,plan_date,title,detail,status,km').gte('plan_date',today).eq('status','geplant').order('plan_date',{ascending:true}).limit(7);
   if(error){$('planlist').innerHTML='<span class="tag">Plan nicht ladbar.</span>';return}
-  PLAN=data||[];renderPlan();renderWeek2();
+  const done=(data||[]).filter(p=>!/^\s*frei/i.test(p.title)&&RUNS.some(r=>dayKey(r.start_time)===p.plan_date));
+  if(done.length)sb.from('plan_items').update({status:'erledigt',updated_at:new Date().toISOString(),updated_by:'app-auto'}).in('id',done.map(x=>x.id)).then(()=>{});
+  PLAN=(data||[]).filter(p=>!done.includes(p));renderPlan();renderWeek2();
 }
+let PLANALL=false;
+function planKm(p){if(p.km!=null&&p.km!=='')return{v:+p.km,l:String(+p.km).replace('.',',')};if(/^\s*frei/i.test(p.title))return{free:true};const t=p.title+' '+(p.detail||''),re=/(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?\s*km\b/gi;let m,l=null;while((m=re.exec(t)))l=m;if(!l)return null;const a=parseFloat(l[1].replace(',','.')),b=l[2]?parseFloat(l[2].replace(',','.')):null;return{v:b?(a+b)/2:a,l:b?l[1]+'–'+l[2]:l[1]}}
 function renderPlan(){
   const dl=d=>new Date(d+'T12:00:00').toLocaleDateString('de-AT',{weekday:'short',day:'2-digit',month:'2-digit'});
-  $('planlist').innerHTML=PLAN.length?PLAN.map((p,i)=>`<div class="pl" data-e="${i}" style="cursor:pointer"><b>${esc(dl(p.plan_date))} · ${esc(p.title)}</b>${p.detail?`<span>${esc(p.detail)}</span>`:''}</div>`).join(''):'<div class="tag" style="margin-top:6px">Noch nichts geplant.</div>';
+  const short=t=>{if(!t)return '';const f=String(t);return f.length>70?f.slice(0,67)+'…':f};
+  const it=(p,i)=>`<div class="pl" data-e="${i}" style="cursor:pointer"><b>${esc(dl(p.plan_date))} · ${esc(p.title)}</b>${p.detail?`<span>${esc(PLANALL?p.detail:short(p.detail))}</span>`:''}</div>`;
+  const rows=PLANALL?PLAN:PLAN.slice(0,1);
+  $('planlist').innerHTML=(PLAN.length?rows.map((p,i)=>it(p,i)).join(''):'<div class="tag" style="margin-top:6px">Noch nichts geplant.</div>')+(PLAN.length>1?`<div class="tag" id="planmore" style="margin-top:8px;cursor:pointer">${PLANALL?'weniger ‹':'+ '+(PLAN.length-1)+' weitere Tage ›'}</div>`:'');
   for(const b of $('planlist').querySelectorAll('[data-e]'))b.onclick=()=>planForm(PLAN[+b.dataset.e]);
+  if($('planmore'))$('planmore').onclick=()=>{PLANALL=!PLANALL;renderPlan()};
 }
 function planForm(p){
   const f=$('planform');f.classList.remove('hidden');
@@ -594,12 +613,12 @@ function line(P,key,col,T,fmt,area,invert){
   if(invert){vs=vs.slice().sort((a,b)=>a-b);var lo=vs[Math.floor(vs.length*0.02)],hi=vs[Math.floor(vs.length*0.98)]}
   else{var lo=Math.min(...vs),hi=Math.max(...vs)}
   if(hi===lo){hi=lo+1}
-  const W=700,H=170,FS=22,X=t=>t/T*W,Y=v=>{const c=Math.min(Math.max(v,lo),hi);const f=(c-lo)/(hi-lo);return invert?f*H:H-f*H};
+  const W=700,H=170,FS=34,X=t=>t/T*W,Y=v=>{const c=Math.min(Math.max(v,lo),hi);const f=(c-lo)/(hi-lo);return invert?f*H:H-f*H};
   let d='',gap=true;
   for(const p of P){if(p[key]==null){gap=true;continue}d+=(gap?'M':'L')+X(p.t).toFixed(1)+' '+Y(p[key]).toFixed(1)+' ';gap=false}
   const fill=area?`<path d="${d} L${X(ok[ok.length-1].t)} ${H} L${X(ok[0].t)} ${H} Z" fill="${col}" opacity=".15"/>`:'';
   const top=invert?lo:hi,bot=invert?hi:lo;
-  const ticks=[0,.25,.5,.75,1].map((f,i)=>`<text x="${f*W}" y="${H+FS+4}" fill="var(--mut)" font-size="${FS}" text-anchor="${i===0?'start':i===4?'end':'middle'}">${esc(fmtT(T*f))}</text>`).join('');
+  const ticks=[0,.5,1].map((f,i)=>`<text x="${f*W}" y="${H+FS+4}" fill="var(--mut)" font-size="${FS}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${esc(fmtT(T*f))}</text>`).join('');
   const grid=`<line x1="0" x2="${W}" y1="0" y2="0" stroke="var(--line)"/><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--line)"/>`;
   return `<svg viewBox="0 0 ${W} ${H+FS+10}">${grid}${fill}<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><text x="4" y="${FS}" fill="var(--tx)" font-size="${FS}" font-weight="600">${esc(fmt(top))}</text><text x="4" y="${H-6}" fill="var(--tx)" font-size="${FS}" font-weight="600">${esc(fmt(bot))}</text>${ticks}</svg>`;
 }
