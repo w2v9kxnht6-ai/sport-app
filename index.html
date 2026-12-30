@@ -121,6 +121,7 @@ html[data-look="h"] .brand{display:none}
 /* größere Schrift, kräftiger Kontrast */
 body{font-size:19px}
 h2{font-size:17px}.tag,.m,label,.kpi span,.leg,.run .m,.lab,.pill,.tip,.tbl .hd,.brand small,.looks button{font-size:17px}
+.gl span:last-child{font-size:17px}
 .ms{font-size:18px}.tbl .r{font-size:18px}#tabs{font-size:18px}.kpi b{font-size:22px}
 :root{--mut:#454d5c}
 html[data-look="h"]{--mut:#34332f}
@@ -163,21 +164,23 @@ html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
   <div class="card" id="mscard" data-tab="start"><h2>Weg zu 22:30</h2><svg id="weg" viewBox="0 0 340 140" width="100%" style="overflow:visible;margin-top:14px"></svg><div id="wegtxt" style="margin-top:4px"></div><details id="msdet" style="margin-top:6px"><summary class="tag" style="cursor:pointer">Meilensteine und Prognose ›</summary><div id="wegx" style="margin:6px 0"></div><div id="ms"></div></details></div>
   <div class="card" id="plan" data-tab="start"><div class="row"><h2 style="margin:0">Nächster Lauf</h2><button class="ghost" id="plannew" aria-label="Neuen Eintrag hinzufügen" style="padding:2px 16px;min-height:40px;font-size:24px;line-height:1">+</button></div><div id="planlist"></div><div id="planform" class="hidden"></div></div>
   <div class="card" id="yr" data-tab="start"><h2><span class="hl p">Jahr</span></h2><div id="yrt"></div><svg id="yrb" viewBox="0 0 340 230" width="100%" role="img" aria-label="Strichliste Jahreskilometer"></svg><div class="tag" id="yrc"></div></div>
-  <div class="card" data-tab="ziele"><button class="ghost" id="out" style="width:auto;min-height:36px;padding:2px 12px;font-size:17px;float:right;margin:0">Abmelden</button><h2>Meine Ziele</h2><div id="goals" style="cursor:pointer"></div>
+  <div class="card" data-tab="ziele"><h2>Meine Ziele</h2><div id="goals" style="cursor:pointer"></div>
     <details id="gdet" style="margin-top:10px"><summary class="tag" style="cursor:pointer">Ziele ändern</summary><div class="zset"><label>Woche von (km)<input id="g1" type="number" inputmode="numeric" min="1" max="300"></label><label>bis (km)<input id="g2" type="number" inputmode="numeric" min="1" max="300"></label><label id="g3w"><span id="g3l">Jahresziel (km)</span><input id="g3" type="number" inputmode="numeric" min="1" max="20000"></label></div><div class="tag">Wochenband aus dem Winterplan (45 bis 55 km). Das Jahresziel gilt für das laufende Jahr, frühere Jahre behalten ihres. Gespeichert in der Datenbank, gilt also auch in der Home-App.</div></details></div>
   <div class="kpis" id="kpis" data-tab="laeufe" style="margin-bottom:12px"></div>
-  <div class="card" data-tab="rueck"><h2>Letzte <span class="hl p">12 Wochen</span></h2><div id="weeks"></div><div class="tag">Unten: Kalenderwoche. Rosa Streifen: Wochenband. Gelb: laufende Woche.</div></div>
+  <div class="card" data-tab="rueck"><h2>Letzte <span class="hl p">12 Wochen</span></h2><div id="weeks"></div><div class="tag">Rosa: Wochenband. Gelb: diese Woche.</div></div>
   <div class="card" data-tab="rueck"><h2><span class="hl p">Wie hart?</span><span class="pill">vorläufig</span></h2>
     <div class="leg"><span><i class="sw1"></i>locker</span><span><i class="sw2"></i>mittel</span><span><i class="sw3"></i>hart</span></div>
-    <svg id="hardbar" viewBox="0 0 340 74" width="100%"></svg><div id="zones"></div><div class="tag" id="zsum" style="margin-top:6px"></div>
-    <div class="zset"><label>Locker bis (bpm)<input id="z1" type="number" inputmode="numeric" min="80" max="200"></label><label>Mittel bis (bpm)<input id="z2" type="number" inputmode="numeric" min="80" max="200"></label></div>
-    <details><summary class="tag" style="cursor:pointer">Zonen: Hinweise ›</summary><div class="tag">Strava-Zonen: Z2 bis 138, Z3 139–151, ab 152 hart. Gelten bis zum 30-min-Test im Jänner, danach hier anpassen. Die Werte liegen in der Datenbank und gelten für App und Projekt. Zählt nur Zeit in Bewegung. Auf Trails liegt der Puls bei gleichem Gefühl oft höher.</div></details></div>
-  <div class="card" data-tab="rueck"><h2>Ziel: 5 km unter 22:30<span class="pill">Schätzung</span></h2>
+    <svg id="hardbar" viewBox="0 0 340 74" width="100%"></svg><div id="zones"></div><div class="tag" id="zsum" style="margin-top:6px"></div></div>
+  <div class="card" data-tab="ziele"><h2>Ziel: 5 km unter 22:30<span class="pill">Schätzung</span></h2>
     <div id="formbar"></div>
     <div id="goalsum"></div><div id="goalchart"></div>
     <div class="leg"><span><i style="background:var(--hr)"></i>hart (HF ≥ Grenze „hart")</span><span><i style="background:var(--mid)"></i>mittel (HF 145 bis hart)</span></div>
     <div class="zset"><label>Zeitlauf am (geschätzt)<input id="gdate" type="date"></label></div>
     <details><summary class="tag" style="cursor:pointer">Wie gerechnet ›</summary><div id="goalnote" class="tag"></div></details></div>
+  <div class="card" data-tab="ziele"><h2>Pulszonen</h2>
+    <div class="zset"><label>Locker bis (bpm)<input id="z1" type="number" inputmode="numeric" min="80" max="200"></label><label>Mittel bis (bpm)<input id="z2" type="number" inputmode="numeric" min="80" max="200"></label></div>
+    <details><summary class="tag" style="cursor:pointer">Zonen: Hinweise ›</summary><div class="tag">Strava-Zonen: Z2 bis 138, Z3 139–151, ab 152 hart. Gelten bis zum 30-min-Test im Jänner, danach hier anpassen. Die Werte liegen in der Datenbank und gelten für App und Projekt. Zählt nur Zeit in Bewegung. Auf Trails liegt der Puls bei gleichem Gefühl oft höher.</div></details></div>
+  <div data-tab="ziele" style="margin:28px 0 8px"><button class="ghost" id="out" style="width:auto;min-height:36px;padding:2px 12px;font-size:17px">Abmelden</button></div>
   <div class="card" data-tab="laeufe"><div class="row"><h2 style="margin:0">Alle Läufe</h2>
     <select id="mon" style="width:auto"></select></div>
     <div class="zset"><input id="q" type="search" placeholder="Suche"><select id="dist"><option value="">Alle Längen</option><option value="0-8">bis 8 km</option><option value="8-12">8–12 km</option><option value="12-16">12–16 km</option><option value="16-99">ab 16 km</option><option value="trail">Trail (≥ 25 hm/km)</option></select></div>
@@ -213,7 +216,7 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.20';
+const APP_VERSION='2026-12-30.21';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES={e:138,m:151};
@@ -274,7 +277,7 @@ async function start(){
     all=all.concat(data);if(data.length<1000)break;from+=1000;
   }
   await loadSettings();RUNS=all;LASTLOAD=Date.now();{const {data:f}=await sb.from('run_feedback').select('run_id,rpe,legs,note,fazit');FB=Object.fromEntries((f||[]).map(x=>[x.run_id,x]))}
-  (async()=>{for(const f of['refresh_run_summaries','refresh_route_sigs']){for(let i=0;i<15;i++){const {data,error}=await sb.rpc(f);if(error||!data)break}}})();
+  (async()=>{for(const f of['refresh_run_summaries','refresh_route_sigs','refresh_hr_hist']){for(let i=0;i<15;i++){const {data,error}=await sb.rpc(f);if(error||!data)break}}})();
   if(!RUNS.length){show('app');$('kpis').innerHTML='<div class="kpi" style="grid-column:1/-1"><b>Keine Läufe sichtbar</b><span>Falsches Konto oder noch keine Daten.</span></div>';return}
   renderApp();show('app');
 }
@@ -320,12 +323,12 @@ function renderGoals(weeks){
 }
 function isoKW(k){const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+3-((d.getUTCDay()+6)%7));const y=new Date(Date.UTC(d.getUTCFullYear(),0,4));return 1+Math.round(((d-y)/86400000-3+((y.getUTCDay()+6)%7))/7)}
 function renderCurve(weeks){
-  const w=weeks.slice(-12),n=w.length,W=700,H=190,top=44,mx=Math.max(...w.map(x=>x[1]),GOALS.hi)*1.08,Y=v=>top+H-v/mx*H,sl=W/n,bw=sl-14;
+  const w=weeks.slice(-12),n=w.length,W=700,H=190,top=60,mx=Math.max(...w.map(x=>x[1]),GOALS.hi)*1.08,Y=v=>top+H-v/mx*H,sl=W/n,bw=sl-14;
   let b=`<rect x="0" y="${Y(GOALS.hi)}" width="${W}" height="${Y(GOALS.lo)-Y(GOALS.hi)}" fill="#ff4d86" opacity=".2" class="rough"/><path d="M0 ${Y(GOALS.lo)}H${W}M0 ${Y(GOALS.hi)}H${W}" stroke="#ff4d86" stroke-width="3" stroke-dasharray="9 7" fill="none" filter="url(#rough2)"/><g class="rough">`;
   w.forEach((x,i)=>{const cur=i===n-1,h=Math.max(2,x[1]/mx*H),xx=i*sl+7,y=top+H-h;
     b+=`<rect x="${xx}" y="${y}" width="${bw}" height="${h}" fill="${cur?'#fff05a':'url(#hatch)'}" stroke="#23306b" stroke-width="${cur?3:2}"${cur?' stroke-dasharray="7 5"':''}/>`});
   b+='</g>';
-  w.forEach((x,i)=>{const cx=i*sl+sl/2,y=Y(x[1]);b+=`<text x="${cx}" y="${y-6}" text-anchor="middle" font-size="34" font-weight="700" fill="#23306b" transform="rotate(${((rnd(i+3)-.5)*8).toFixed(1)} ${cx} ${y-6})">${Math.round(x[1])}</text><text x="${cx}" y="${top+H+40}" text-anchor="middle" font-size="34" fill="var(--mut)">${isoKW(x[0])}</text><rect class="hit" data-wk="${x[0]}" x="${i*sl}" y="0" width="${sl}" height="${top+H+54}" fill="transparent" style="cursor:pointer"/>`});
+  w.forEach((x,i)=>{const cx=i*sl+sl/2,y=Y(x[1]);b+=`<text x="${cx}" y="34" text-anchor="middle" font-size="34" font-weight="700" fill="#23306b" transform="rotate(${((rnd(i+3)-.5)*8).toFixed(1)} ${cx} 34)">${Math.round(x[1])}</text><text x="${cx}" y="${top+H+40}" text-anchor="middle" font-size="34" fill="var(--mut)">${isoKW(x[0])}</text><rect class="hit" data-wk="${x[0]}" x="${i*sl}" y="0" width="${sl}" height="${top+H+54}" fill="transparent" style="cursor:pointer"/>`});
   $('weeks').innerHTML=`<svg viewBox="0 0 ${W} ${top+H+54}">${b}</svg>`;
   for(const c of $('weeks').querySelectorAll('.hit'))c.onclick=()=>goWeek(c.dataset.wk);
 }
@@ -378,7 +381,7 @@ $('gdate').onchange=()=>{try{localStorage.setItem('gdate',$('gdate').value)}catc
 async function renderZones(){
   $('z1').value=ZONES.e;$('z2').value=ZONES.m;
   const {data,error}=await sb.rpc('week_zone_seconds',{easy_max:ZONES.e,mid_max:ZONES.m});
-  if(error){$('zones').innerHTML='<span class="tag">Fehler: '+esc(error.message)+'</span>';return}
+  if(error){$('zones').innerHTML='<span class="tag">Gerade nicht ladbar. Später nochmal versuchen.</span>';return}
   const by={};for(const r of data)by[r.week]=r;
   const rows=WEEKKEYS.map(k=>{const r=by[k]||{};return[k,+r.easy_s||0,+r.mid_s||0,+r.hard_s||0]});
   const mx=Math.max(...rows.map(r=>r[1]+r[2]+r[3]),1)*1.12,W=700,H=190,bw=W/rows.length,FS=34;
@@ -589,7 +592,7 @@ async function loadSame(r){
 }
 function drawProfile(P,T){
   const el=$('c_alt'),A=P.filter(p=>p.alt!=null);if(A.length<2){el.innerHTML='<span class="tag">Keine Höhendaten.</span>';$('pleg').innerHTML='';return}
-  const W=700,FS=28,HA=340,HB=120,GAP=50,top=36;
+  const W=700,FS=32,HB=120,GAP=56,top=42,PW=W-70,SC=0.6;
   const dts=P.slice(1).map((p,i)=>p.t-P[i].t).sort((x,y)=>x-y),med=dts.length?dts[Math.floor(dts.length/2)]:1,GT=Math.max(3*med,15);
   const gapAt=i=>i>0&&P[i].t-P[i-1].t>GT;
   const sp=P.map((p,i)=>{if(!(p.sp>0.8))return null;let a=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(P.length-1,i+3);j++){const v=P[j].sp;if(v&&v>0.8){a+=v;n++}}return n?1000/(a/n):null});
@@ -597,7 +600,7 @@ function drawProfile(P,T){
   const cls=v=>v==null?0:v<=q1?1:v<=q2?2:3,COL=['#999','#ff2d78','#2447c9','#f2c200'];
   const al=A.map(p=>p.alt),mn=Math.min(...al),mx=Math.max(...al);
   let lo=150,hi=650,ext=false;if(mn<lo){lo=Math.floor(mn/50)*50;ext=true}if(mx>hi){hi=Math.ceil(mx/50)*50;ext=true}
-  const rg=hi-lo,X=t=>t/T*W,YA=v=>top+HA-(v-lo)/rg*HA;
+  const hp=Math.max(300,Math.ceil(mx/100)*100),HA=Math.round((hp-lo)*SC),X=t=>t/T*PW,YA=v=>top+HA-(v-lo)*SC;
   let g='',cur=null,d='';const pts=P.map((p,i)=>({x:X(p.t),y:p.alt!=null?YA(p.alt):null,c:gapAt(i)?0:cls(sp[i])}));
   const flush=()=>{if(d)g+=`<path d="${d}" stroke="${COL[cur]}" ${cur===0?'stroke-dasharray="3 9"':''}/>`};
   for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(a.y==null||b.y==null)continue;const c=b.c;
@@ -614,18 +617,18 @@ function drawProfile(P,T){
     const x=X(p.t),y=YB(p.hr);hd+=(gp?'M':'L')+x.toFixed(1)+' '+y.toFixed(1)+' ';ha+=(gp?'M'+x.toFixed(1)+' '+(H2+HB)+'L':'L')+x.toFixed(1)+' '+y.toFixed(1);if(gp)sx=x;lx=x;gp=false});
   endA();
   const tot=H2+HB+FS+14;
-  const gl=[];for(let v=Math.ceil(lo/100)*100;v<=hi;v+=100)gl.push(v);
-  const gridA=gl.map(v=>`<line x1="0" x2="${W}" y1="${YA(v).toFixed(1)}" y2="${YA(v).toFixed(1)}" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 8"/><text x="${W}" y="${(YA(v)-5).toFixed(1)}" fill="var(--mut)" font-size="${FS-4}" text-anchor="end" stroke="#f4ecd8" stroke-width="7" paint-order="stroke">${v} m</text>`).join('');
-  const hg=[100,140,180].filter(v=>v>hl&&v<hh).map(v=>`<line x1="0" x2="${W}" y1="${YB(v).toFixed(1)}" y2="${YB(v).toFixed(1)}" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 8"/><text x="${W}" y="${(YB(v)-5).toFixed(1)}" fill="var(--mut)" font-size="${FS-4}" text-anchor="end" stroke="#f4ecd8" stroke-width="7" paint-order="stroke">${v}</text>`).join('');
-  const ticks=[0,.5,1].map((f,i)=>`<text x="${f*W}" y="${tot-6}" fill="var(--mut)" font-size="${FS}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${esc(fmtT(T*f))}</text>`).join('');
+  const gl=[];for(let v=Math.ceil(lo/100)*100;v<=hp;v+=100)gl.push(v);
+  const gridA=gl.map(v=>`<line x1="0" x2="${PW}" y1="${YA(v).toFixed(1)}" y2="${YA(v).toFixed(1)}" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 8"/><text x="${W}" y="${(YA(v)+FS*0.35).toFixed(1)}" fill="var(--mut)" font-size="${FS}" text-anchor="end">${v}</text>`).join('');
+  const hg=[100,140,180].filter(v=>v>hl&&v<hh).map(v=>`<line x1="0" x2="${PW}" y1="${YB(v).toFixed(1)}" y2="${YB(v).toFixed(1)}" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 8"/><text x="${W}" y="${(YB(v)+FS*0.35).toFixed(1)}" fill="var(--mut)" font-size="${FS}" text-anchor="end">${v}</text>`).join('');
+  const ticks=[0,.5,1].map((f,i)=>`<text x="${f*PW}" y="${tot-6}" fill="var(--mut)" font-size="${FS-2}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${esc(fmtT(T*f))}</text>`).join('');
   el.style.position='relative';
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${tot}" id="psvg">${gridA}<g class="rough"><path d="${areaD}" fill="url(#hatch)" opacity=".45" stroke="none"/><path d="M0 ${top+HA+6}H${W}" stroke="var(--line)" stroke-width="2.5" fill="none"/><g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${g}</g></g>
-   <text x="2" y="${FS-4}" fill="var(--tx)" font-size="${FS}">Höhe in m${ext?' · Achse erweitert':''}</text>
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${tot}" id="psvg">${gridA}<g class="rough"><path d="${areaD}" fill="url(#hatch)" opacity=".45" stroke="none"/><path d="M0 ${top+HA+6}H${PW}" stroke="var(--line)" stroke-width="2.5" fill="none"/><g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${g}</g></g>
+   <text x="2" y="${FS-6}" fill="var(--tx)" font-size="${FS}">Höhe in m${ext?' · Achse erweitert':''}</text>
    <text x="2" y="${H2-8}" fill="var(--tx)" font-size="${FS}">Puls in bpm</text>${hg}
    <g class="rough"><path d="${ha}" fill="#ffb3d4" opacity=".35" stroke="none"/><path d="${hd}" fill="none" stroke="#34332f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>${ticks}<line id="pcur" y1="${top-6}" y2="${H2+HB}" stroke="var(--warm)" stroke-width="3" style="display:none"/></svg><div class="tip"></div>`;
   const f=v=>fmtPace(v);$('pleg').innerHTML=pv.length?`<span><i class="pc1"></i>schnell &lt; ${f(q1)}</span><span><i class="pc2"></i>mittel</span><span><i class="pc3"></i>langsam &gt; ${f(q2)}</span><span><i class="pc0"></i>Stillstand</span>`:'';
   const svg=$('psvg'),cu=$('pcur'),tip=el.querySelector('.tip');
-  const mv=e=>{const r=svg.getBoundingClientRect(),x=Math.min(Math.max((e.clientX-r.left)/r.width,0),1),t=x*T;let bi=0;for(let i=0;i<P.length;i++)if(Math.abs(P[i].t-t)<Math.abs(P[bi].t-t))bi=i;const p=P[bi];
+  const mv=e=>{const r=svg.getBoundingClientRect(),x=Math.min(Math.max((e.clientX-r.left)/r.width*W/PW,0),1),t=x*T;let bi=0;for(let i=0;i<P.length;i++)if(Math.abs(P[i].t-t)<Math.abs(P[bi].t-t))bi=i;const p=P[bi];
     cu.setAttribute('x1',X(p.t));cu.setAttribute('x2',X(p.t));cu.style.display='';tip.textContent=fmtT(p.t)+(p.alt!=null?' · '+Math.round(p.alt)+' m':'')+(sp[bi]?' · '+fmtPace(sp[bi])+' /km':'')+(p.hr!=null?' · '+Math.round(p.hr)+' bpm':'');tip.style.display='block'};
   svg.style.touchAction='pan-y';svg.addEventListener('pointerdown',mv);svg.addEventListener('pointermove',mv);svg.addEventListener('pointerleave',()=>{cu.style.display='none';tip.style.display='none'});
 }
