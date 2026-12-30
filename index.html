@@ -47,7 +47,7 @@ svg:not(.leaflet-zoom-animated){width:100%;max-width:100%;height:auto;display:bl
 .last{cursor:pointer}.last .t{font-size:17px;font-weight:700}.last .m{color:var(--mut);margin-top:2px}
 .zset{display:flex;gap:10px;margin:10px 0 6px}.zset label{flex:1;margin:0}.zset input{margin-top:4px;width:100%;min-width:0;max-width:100%}
 input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
-.sw1{background:repeating-linear-gradient(-40deg,#2447c9 0 2px,transparent 2px 6px)}.sw2{background:radial-gradient(#ff4d86 35%,#fff05a 40%)}.sw3{background:#ff4d86}.pc1{background:#2447c9}.pc2{background:#23306b}.pc3{background:#e0a800}.pc0{background:repeating-linear-gradient(90deg,#999 0 3px,transparent 3px 6px)}
+.sw1{background:repeating-linear-gradient(-40deg,#2447c9 0 2px,transparent 2px 6px)}.sw2{background:radial-gradient(#ff4d86 35%,#fff05a 40%)}.sw3{background:#ff4d86}.pc1{background:#ff2d78}.pc2{background:#2447c9}.pc3{background:#f2c200}.pc0{background:repeating-linear-gradient(90deg,#999 0 3px,transparent 3px 6px)}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .brand{display:flex;align-items:center;gap:10px}.brand svg{width:38px;height:38px;flex:none}.brand h1{margin:0}.brand small{display:block;color:var(--mut);font-size:12px;margin-top:-2px}
 .pb{position:relative;height:14px;background:var(--bar);border-radius:99px;margin:10px 4px 6px}
@@ -163,7 +163,7 @@ html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
   <div class="card" id="mscard" data-tab="start"><h2>Weg zu 22:30</h2><svg id="weg" viewBox="0 0 340 140" width="100%" style="overflow:visible;margin-top:14px"></svg><div id="wegtxt" style="margin-top:4px"></div><details id="msdet" style="margin-top:6px"><summary class="tag" style="cursor:pointer">Meilensteine und Prognose ›</summary><div id="wegx" style="margin:6px 0"></div><div id="ms"></div></details></div>
   <div class="card" id="plan" data-tab="start"><div class="row"><h2 style="margin:0">Nächster Lauf</h2><button class="ghost" id="plannew" aria-label="Neuen Eintrag hinzufügen" style="padding:2px 16px;min-height:40px;font-size:24px;line-height:1">+</button></div><div id="planlist"></div><div id="planform" class="hidden"></div></div>
   <div class="card" id="yr" data-tab="start"><h2><span class="hl p">Jahr</span></h2><div id="yrt"></div><svg id="yrb" viewBox="0 0 340 230" width="100%" role="img" aria-label="Strichliste Jahreskilometer"></svg><div class="tag" id="yrc"></div></div>
-  <div class="card" data-tab="ziele"><h2>Meine Ziele</h2><div id="goals" style="cursor:pointer"></div>
+  <div class="card" data-tab="ziele"><button class="ghost" id="out" style="width:auto;min-height:36px;padding:2px 12px;font-size:17px;float:right;margin:0">Abmelden</button><h2>Meine Ziele</h2><div id="goals" style="cursor:pointer"></div>
     <details id="gdet" style="margin-top:10px"><summary class="tag" style="cursor:pointer">Ziele ändern</summary><div class="zset"><label>Woche von (km)<input id="g1" type="number" inputmode="numeric" min="1" max="300"></label><label>bis (km)<input id="g2" type="number" inputmode="numeric" min="1" max="300"></label><label id="g3w"><span id="g3l">Jahresziel (km)</span><input id="g3" type="number" inputmode="numeric" min="1" max="20000"></label></div><div class="tag">Wochenband aus dem Winterplan (45 bis 55 km). Das Jahresziel gilt für das laufende Jahr, frühere Jahre behalten ihres. Gespeichert in der Datenbank, gilt also auch in der Home-App.</div></details></div>
   <div class="kpis" id="kpis" data-tab="laeufe" style="margin-bottom:12px"></div>
   <div class="card" data-tab="rueck"><h2>Letzte <span class="hl p">12 Wochen</span></h2><div id="weeks"></div><div class="tag">Unten: Kalenderwoche. Rosa Streifen: Wochenband. Gelb: laufende Woche.</div></div>
@@ -188,21 +188,23 @@ html[data-look="h"] body{font-size:21px}html[data-look="h"] h2{font-size:17px}
   <svg class="pip" style="position:absolute;right:6px;top:52px;width:40px;transform:rotate(-6deg);pointer-events:none"><use href="#pip"/></svg>
   <div class="row"><button class="ghost" id="back">← Zurück</button><div class="nav2"><button id="prevb" aria-label="Älterer Lauf">‹ älter</button><button id="nextb" aria-label="Neuerer Lauf">neuer ›</button></div></div><div class="tag" id="dsub" style="text-align:left;margin-top:6px"></div>
   <h1 id="dt" style="margin-top:10px"></h1><div class="m" id="dfz" style="margin-bottom:8px"></div>
+  <div class="card" style="margin-top:8px"><div class="leg" id="pleg"></div><div id="c_alt"></div></div>
   <div class="kpis" id="dk"></div>
-  <div class="card" style="margin-top:12px"><h2><span class="hl p">Auf und ab</span>, nach Tempo gefärbt</h2><div class="leg" id="pleg"></div><div id="c_alt"></div></div>
+  
   <div class="card" id="fbcard"></div>
-  <div class="card"><h2>Karte</h2><div id="c_map"></div><div class="tag" style="margin-top:6px">Kartenkacheln lädt dein Handy direkt von OpenStreetMap; der Dienst sieht den angezeigten Ausschnitt. © OpenStreetMap-Mitwirkende.</div></div>
+  <div class="card"><h2>Karte</h2><div id="c_map"></div></div>
   <div class="card hidden" id="same"><h2>Gleiche Strecke<span class="pill" id="rname"></span></h2>
     <div id="samelist"></div>
     <div class="zset"><label>Strecke benennen<input id="rn" type="text" maxlength="60" placeholder="z. B. Hauptstrecke"></label><label style="flex:0 0 90px">&nbsp;<button id="rnb">Speichern</button></label></div>
-    <div class="tag">Erkannt über den Verlauf der Strecke (12 Punkte), Länge ±10 %, Abweichung im Schnitt unter 150 m. Der Name gilt für alle gleichen Läufe.</div></div>
-  <div class="tag" id="dnote"></div>
-  <div class="tag" style="margin-top:6px">„Flach-äquivalent": Pace nach Steigungskorrektur (Energiekosten-Polynom nach Minetti et al. 2002, Schätzung; Steigung aus 30-s-Höhenänderung, Stillstand ausgeblendet).</div>
+</div>
+  <details class="card"><summary class="tag" style="cursor:pointer">Wie gerechnet ›</summary><div class="tag" id="dnote"></div>
+    <div class="tag" style="margin-top:6px">Gleiche Strecke: erkannt über den Verlauf (12 Punkte), Länge ±10 %, Abweichung im Schnitt unter 150 m. Der Name gilt für alle gleichen Läufe.</div>
+    <div class="tag" style="margin-top:6px">„Flach-äquivalent": Pace nach Steigungskorrektur (Minetti et al. 2002, Schätzung; Steigung aus 30-s-Höhenänderung, Stillstand ausgeblendet).</div>
+    <div class="tag" style="margin-top:6px">Karte: Kacheln lädt dein Handy direkt von OpenStreetMap; der Dienst sieht den angezeigten Ausschnitt.</div></details>
 </div>
 
 </div>
 <div class="toast" id="toast" role="status"></div>
-<div class="looks" id="looks"><button class="ghost" id="out">Abmelden</button></div>
 <div class="tag" id="ver" style="text-align:center;padding:0 0 18px"></div>
 <script src="vendor/supabase-js-2.121.0.js"></script>
 <script src="vendor/leaflet-1.9.4.js"></script>
@@ -212,7 +214,7 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.18';
+const APP_VERSION='2026-12-30.19';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES={e:138,m:151};
@@ -535,7 +537,7 @@ $('prevb').onclick=()=>step(1);$('nextb').onclick=()=>step(-1);
 const RPE_HINT={1:'sehr leicht',2:'sehr leicht',3:'locker, ganze Sätze gehen problemlos',4:'locker, ganze Sätze gehen problemlos',5:'angenehm fordernd, Sätze gehen noch',6:'Schwelle kontrolliert, nur kurze Sätze',7:'Schwelle hart, nur einzelne Wörter',8:'sehr hart, kaum Wörter, nicht lange durchzuhalten',9:'Zeitlauf-Ende',10:'Maximum'};
 function renderFb(r){
   const f=FB[r.id]||{},el=$('fbcard');
-  el.innerHTML=`<h2>Wie war's?</h2><div class="tag">Anstrengung (RPE)</div><div class="chips" id="rpec">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-v="${v}" class="${f.rpe===v?'on':''}">${v}</button>`).join('')}</div><div class="tag" id="rpeh">${f.rpe?esc(RPE_HINT[f.rpe]):'3–4 locker · 5 angenehm fordernd · 6 Schwelle kontrolliert · 7 Schwelle hart · 8 sehr hart · 9 Zeitlauf-Ende · 10 Maximum'}</div><div class="tag" style="margin-top:10px">Beine</div><div class="chips" id="legc">${['frisch','leicht müde','schwer','Muskelkater'].map(v=>`<button data-v="${v}" class="${f.legs===v?'on':''}">${v}</button>`).join('')}</div><div class="tag" style="margin-top:10px">Notiz (optional, z. B. „bergauf 6, bergab 3")</div><input id="fbn" type="text" maxlength="300" value="${esc(f.note||'')}" placeholder="Notiz">`;
+  el.innerHTML=`<h2>Wie war's?</h2><div class="tag">Anstrengung (RPE)</div><div class="chips" id="rpec">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-v="${v}" class="${f.rpe===v?'on':''}">${v}</button>`).join('')}</div><div class="tag" id="rpeh">${f.rpe?esc(RPE_HINT[f.rpe]):'Zahl antippen'}</div><div class="tag" style="margin-top:10px">Beine</div><div class="chips" id="legc">${['frisch','leicht müde','schwer','Muskelkater'].map(v=>`<button data-v="${v}" class="${f.legs===v?'on':''}">${v}</button>`).join('')}</div><div class="tag" style="margin-top:10px">Notiz (optional, z. B. „bergauf 6, bergab 3")</div><input id="fbn" type="text" maxlength="300" value="${esc(f.note||'')}" placeholder="Notiz">`;
   const save=async(patch)=>{const cur={...(FB[r.id]||{run_id:r.id}),...patch};const {error}=await sb.from('run_feedback').upsert({run_id:r.id,rpe:cur.rpe??null,legs:cur.legs??null,note:cur.note||null,updated_at:new Date().toISOString()},{onConflict:'run_id'});if(error){toast('Speichern fehlgeschlagen: '+error.message);return}FB[r.id]=cur;renderFb(r)};
   for(const b of el.querySelectorAll('#rpec button'))b.onclick=()=>save({rpe:+b.dataset.v});
   for(const b of el.querySelectorAll('#legc button'))b.onclick=()=>save({legs:b.dataset.v});
@@ -581,7 +583,7 @@ async function loadSame(r){
   const pace=x=>x.duration_s/(x.distance_m/1000);
   const rows=data.map(x=>RUNS.find(q=>q.id===x.run_id)).filter(Boolean).sort((a,b)=>new Date(b.start_time)-new Date(a.start_time));
   const best=Math.min(pace(r),...rows.map(pace));
-  const line=(x,me)=>`<div class="run" ${me?'style="cursor:default"':`data-id="${esc(x.id)}"`}><div class="t">${esc(day(x.start_time))}${me?' (dieser Lauf)':''}${pace(x)===best?' <span class="pill">schnellste</span>':''}</div><div class="m">${fmtKm(x.distance_m)} km · ${fmtT(x.duration_s)} · ${fmtPace(pace(x))} /km${x.avg_hr?' · Ø '+Math.round(x.avg_hr)+' bpm':''}${me?'':' · '+(pace(x)-pace(r)>=0?'+':'−')+fmtT(Math.abs(pace(x)-pace(r)))+' /km zu diesem'}</div></div>`;
+  const line=(x,me)=>`<div class="run" ${me?'style="cursor:default"':`data-id="${esc(x.id)}"`}><div class="t">${esc(day(x.start_time))}${me?' (dieser Lauf)':''}${pace(x)===best?' <span class="pill">schnellste</span>':''}</div><div class="m">${fmtPace(pace(x))} /km${x.avg_hr?' · '+Math.round(x.avg_hr)+' bpm':''}</div></div>`;
   $('samelist').innerHTML=line(r,true)+rows.slice(0,12).map(x=>line(x,false)).join('');
   for(const el of $('samelist').querySelectorAll('.run[data-id]'))el.onclick=()=>openRun(el.dataset.id);
   $('rname').textContent=name||(rows.length+' weitere');$('rn').value=name;
@@ -590,10 +592,10 @@ async function loadSame(r){
 }
 function drawProfile(P,T){
   const el=$('c_alt'),A=P.filter(p=>p.alt!=null);if(A.length<2){el.innerHTML='<span class="tag">Keine Höhendaten.</span>';$('pleg').innerHTML='';return}
-  const W=700,FS=30,HA=190,HB=110,GAP=44,top=36;
+  const W=700,FS=30,HA=300,HB=120,GAP=50,top=36;
   const sp=P.map((p,i)=>{let a=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(P.length-1,i+3);j++){const v=P[j].sp;if(v&&v>0.8){a+=v;n++}}return n?1000/(a/n):null});
   const pv=sp.filter(x=>x!=null).sort((a,b)=>a-b),q1=pv.length?pv[Math.floor(pv.length/3)]:0,q2=pv.length?pv[Math.floor(pv.length*2/3)]:0;
-  const cls=v=>v==null?0:v<=q1?1:v<=q2?2:3,COL=['#999','#2447c9','#23306b','#e0a800'];
+  const cls=v=>v==null?0:v<=q1?1:v<=q2?2:3,COL=['#999','#ff2d78','#2447c9','#f2c200'];
   const al=A.map(p=>p.alt),mn=Math.min(...al),mx=Math.max(...al),rg=Math.max(mx-mn,12),lo=mn-(rg-(mx-mn))/2;
   const X=t=>t/T*W,YA=v=>top+HA-(v-lo)/rg*HA;
   let g='',cur=null,d='';const pts=P.map((p,i)=>({x:X(p.t),y:p.alt!=null?YA(p.alt):null,c:cls(sp[i])}));
@@ -602,15 +604,16 @@ function drawProfile(P,T){
     if(c!==cur){flush();d=`M${a.x.toFixed(1)} ${a.y.toFixed(1)}`;cur=c}
     d+=`L${b.x.toFixed(1)} ${b.y.toFixed(1)}`}
   flush();
+  const ap=pts.filter(p=>p.y!=null);const areaD=ap.length>1?'M'+ap[0].x.toFixed(1)+' '+(top+HA+6)+ap.map(p=>'L'+p.x.toFixed(1)+' '+p.y.toFixed(1)).join('')+'L'+ap[ap.length-1].x.toFixed(1)+' '+(top+HA+6)+'Z':'';
   const H2=top+HA+GAP,hv=P.filter(p=>p.hr!=null).map(p=>p.hr),hmn=hv.length?Math.min(...hv):0,hmx=hv.length?Math.max(...hv):1,hr=Math.max(hmx-hmn,10);
   const YB=v=>H2+HB-(v-hmn)/hr*HB;let hd='',gp=true;for(const p of P){if(p.hr==null){gp=true;continue}hd+=(gp?'M':'L')+X(p.t).toFixed(1)+' '+YB(p.hr).toFixed(1)+' ';gp=false}
   const tot=H2+HB+FS+14;
   const ticks=[0,.5,1].map((f,i)=>`<text x="${f*W}" y="${tot-6}" fill="var(--mut)" font-size="${FS}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${esc(fmtT(T*f))}</text>`).join('');
   el.style.position='relative';
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${tot}" id="psvg"><g class="rough"><path d="M0 ${top+HA+6}H${W}" stroke="var(--line)" stroke-width="2.5" fill="none"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${g}</g></g>
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${tot}" id="psvg"><g class="rough"><path d="${areaD}" fill="url(#hatch)" opacity=".45" stroke="none"/><path d="M0 ${top+HA+6}H${W}" stroke="var(--line)" stroke-width="2.5" fill="none"/><g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${g}</g></g>
    <text x="2" y="${FS-4}" fill="var(--tx)" font-size="${FS}">${Math.round(mx)} m</text><text x="${W}" y="${FS-4}" fill="var(--mut)" font-size="${FS}" text-anchor="end">Höhe</text>
    <text x="2" y="${H2-8}" fill="var(--tx)" font-size="${FS}">Puls ${hv.length?Math.round(hmx):''}</text>
-   <g class="rough"><path d="${hd} L${X(P[P.length-1].t)} ${H2+HB} L0 ${H2+HB} Z" fill="#ffb3d4" opacity=".35" stroke="none"/><path d="${hd}" fill="none" stroke="#34332f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>${ticks}<line id="pcur" y1="${top-6}" y2="${H2+HB}" stroke="var(--warm)" stroke-width="3" style="display:none"/></svg><div class="tip"></div>`;
+   <g class="rough"><path d="${hd} L${X(P[P.length-1].t)} ${H2+HB} L0 ${H2+HB} Z" fill="#ffb3d4" opacity=".35" stroke="none"/><path d="${hd}" fill="none" stroke="#34332f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>${ticks}<line id="pcur" y1="${top-6}" y2="${H2+HB}" stroke="var(--warm)" stroke-width="3" style="display:none"/></svg><div class="tip"></div>`;
   const f=v=>fmtPace(v);$('pleg').innerHTML=pv.length?`<span><i class="pc1"></i>schnell &lt; ${f(q1)}</span><span><i class="pc2"></i>mittel</span><span><i class="pc3"></i>langsam &gt; ${f(q2)}</span><span><i class="pc0"></i>Stillstand</span>`:'';
   const svg=$('psvg'),cu=$('pcur'),tip=el.querySelector('.tip');
   const mv=e=>{const r=svg.getBoundingClientRect(),x=Math.min(Math.max((e.clientX-r.left)/r.width,0),1),t=x*T;let bi=0;for(let i=0;i<P.length;i++)if(Math.abs(P[i].t-t)<Math.abs(P[bi].t-t))bi=i;const p=P[bi];
