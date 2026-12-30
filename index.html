@@ -159,7 +159,7 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.7';
+const APP_VERSION='2026-12-30.8';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES=(()=>{try{const z=JSON.parse(localStorage.getItem('zones'));if(z&&z.e>0&&z.m>z.e)return z}catch(e){}return{e:138,m:151}})();
@@ -219,7 +219,7 @@ async function start(){
     if(error){toast('Fehler beim Laden: '+error.message);break}
     all=all.concat(data);if(data.length<1000)break;from+=1000;
   }
-  await loadSettings();RUNS=all;LASTLOAD=Date.now();{const {data:f}=await sb.from('run_feedback').select('run_id,rpe,legs');FB=Object.fromEntries((f||[]).map(x=>[x.run_id,x]))}
+  await loadSettings();RUNS=all;LASTLOAD=Date.now();{const {data:f}=await sb.from('run_feedback').select('run_id,rpe,legs,note');FB=Object.fromEntries((f||[]).map(x=>[x.run_id,x]))}
   (async()=>{for(const f of['refresh_run_summaries','refresh_route_sigs']){for(let i=0;i<15;i++){const {data,error}=await sb.rpc(f);if(error||!data)break}}})();
   if(!RUNS.length){show('app');$('kpis').innerHTML='<div class="kpi" style="grid-column:1/-1"><b>Keine Läufe sichtbar</b><span>Falsches Konto oder noch keine Daten.</span></div>';return}
   renderApp();show('app');
@@ -233,7 +233,7 @@ function renderApp(){
   for(const r of RUNS){const d=new Date(dayKey(r.start_time)+'T12:00:00Z');const dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);const k=d.toISOString().slice(0,10);wk[k]=(wk[k]||0)+r.distance_m/1000}
   const last=new Date(dayKey(RUNS[0].start_time)+'T12:00:00Z');last.setUTCDate(last.getUTCDate()-((last.getUTCDay()+6)%7));
   const weeks=[];for(let i=15;i>=0;i--){const d=new Date(last);d.setUTCDate(d.getUTCDate()-7*i);const k=d.toISOString().slice(0,10);weeks.push([k,wk[k]||0])}
-  const L=RUNS[0],lr=$('lastrun');lr.innerHTML=`<h2>Letzter Lauf</h2><div class="t">${ampel(L)}${esc(L.title)}</div><div class="m">${esc(day(L.start_time))} · ${fmtKm(L.distance_m)} km · ${fmtT(L.duration_s)} · ${fmtPace(L.duration_s/(L.distance_m/1000))} /km${L.avg_hr?' · Ø '+Math.round(L.avg_hr)+' bpm':''}</div>`;lr.classList.remove('hidden');lr.onclick=()=>openRun(L.id);
+  const L=RUNS[0],lr=$('lastrun');lr.innerHTML=`<h2>Letzter Lauf</h2><div class="t">${ampel(L)}${esc(L.title)}</div><div class="m">${esc(day(L.start_time))} · ${fmtKm(L.distance_m)} km · ${fmtT(L.duration_s)} · ${fmtPace(L.duration_s/(L.distance_m/1000))} /km${L.avg_hr?' · Ø '+Math.round(L.avg_hr)+' bpm':''}</div>${fbLine(L.id)}`;lr.classList.remove('hidden');lr.onclick=()=>openRun(L.id);
   const cur=weeks[weeks.length-1][1],prev=weeks[weeks.length-2][1];
   $('kpis').innerHTML=[[cur.toFixed(1)+' km','Diese Woche ›','w0'],[prev.toFixed(1)+' km','Vorwoche ›','w1'],[RUNS.filter(r=>dayKey(r.start_time).slice(0,4)===dayKey(new Date()).slice(0,4)).length,'Läufe '+dayKey(new Date()).slice(0,4)]].map(([a,b,k])=>`<div class="kpi" ${k?`data-k="${k}"`:''} style="cursor:pointer"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   for(const el of $('kpis').querySelectorAll('.kpi'))el.onclick=()=>{const k=el.dataset.k;if(k==='w0')goWeek(weeks[weeks.length-1][0]);else if(k==='w1')goWeek(weeks[weeks.length-2][0]);else goList(null)};
@@ -391,6 +391,7 @@ async function openRun(id){
   attachTip('c_pace',P.map(p=>({t:p.t,pace:p.sp&&p.sp>0.8?1000/p.sp:null})),'pace',v=>fmtPace(v)+' /km',T);
   $('dnote').textContent=note;
 }
+function fbLine(id){const f=FB[id];if(!f||(f.rpe==null&&!f.legs&&!f.note))return '';return `<div class="m" style="margin-top:4px">${[f.rpe!=null?'RPE '+f.rpe:'',f.legs?'Beine '+f.legs:'',f.note||''].filter(Boolean).map(esc).join(' · ')}</div>`}
 let WKF=null;
 function goWeek(k){const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+6);const b=d.toISOString().slice(0,10);goList({a:k,b,l:'Woche ab '+k.slice(8)+'.'+k.slice(5,7)+'.'})}
 function goList(f){WKF=f;$('q').value='';if(f)$('mon').value='';renderList();$('list').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -422,10 +423,11 @@ $('prevb').onclick=()=>step(1);$('nextb').onclick=()=>step(-1);
 const RPE_HINT={1:'sehr leicht',2:'sehr leicht',3:'locker, ganze Sätze gehen problemlos',4:'locker, ganze Sätze gehen problemlos',5:'angenehm fordernd, Sätze gehen noch',6:'Schwelle kontrolliert, nur kurze Sätze',7:'Schwelle hart, nur einzelne Wörter',8:'sehr hart, kaum Wörter, nicht lange durchzuhalten',9:'Zeitlauf-Ende',10:'Maximum'};
 function renderFb(r){
   const f=FB[r.id]||{},el=$('fbcard');
-  el.innerHTML=`<h2>Wie war's?</h2><div class="tag">Anstrengung (RPE)</div><div class="chips" id="rpec">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-v="${v}" class="${f.rpe===v?'on':''}">${v}</button>`).join('')}</div><div class="tag" id="rpeh">${f.rpe?esc(RPE_HINT[f.rpe]):'3–4 locker · 5 angenehm fordernd · 6 Schwelle kontrolliert · 7 Schwelle hart · 8 sehr hart · 9 Zeitlauf-Ende · 10 Maximum'}</div><div class="tag" style="margin-top:10px">Beine</div><div class="chips" id="legc">${['frisch','leicht müde','schwer','Muskelkater'].map(v=>`<button data-v="${v}" class="${f.legs===v?'on':''}">${v}</button>`).join('')}</div>`;
-  const save=async(patch)=>{const cur={...(FB[r.id]||{run_id:r.id}),...patch};const {error}=await sb.from('run_feedback').upsert({run_id:r.id,rpe:cur.rpe??null,legs:cur.legs??null,updated_at:new Date().toISOString()},{onConflict:'run_id'});if(error){toast('Speichern fehlgeschlagen: '+error.message);return}FB[r.id]=cur;renderFb(r)};
+  el.innerHTML=`<h2>Wie war's?</h2><div class="tag">Anstrengung (RPE)</div><div class="chips" id="rpec">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-v="${v}" class="${f.rpe===v?'on':''}">${v}</button>`).join('')}</div><div class="tag" id="rpeh">${f.rpe?esc(RPE_HINT[f.rpe]):'3–4 locker · 5 angenehm fordernd · 6 Schwelle kontrolliert · 7 Schwelle hart · 8 sehr hart · 9 Zeitlauf-Ende · 10 Maximum'}</div><div class="tag" style="margin-top:10px">Beine</div><div class="chips" id="legc">${['frisch','leicht müde','schwer','Muskelkater'].map(v=>`<button data-v="${v}" class="${f.legs===v?'on':''}">${v}</button>`).join('')}</div><div class="tag" style="margin-top:10px">Notiz (optional, z. B. „bergauf 6, bergab 3")</div><input id="fbn" type="text" maxlength="300" value="${esc(f.note||'')}" placeholder="Notiz">`;
+  const save=async(patch)=>{const cur={...(FB[r.id]||{run_id:r.id}),...patch};const {error}=await sb.from('run_feedback').upsert({run_id:r.id,rpe:cur.rpe??null,legs:cur.legs??null,note:cur.note||null,updated_at:new Date().toISOString()},{onConflict:'run_id'});if(error){toast('Speichern fehlgeschlagen: '+error.message);return}FB[r.id]=cur;renderFb(r)};
   for(const b of el.querySelectorAll('#rpec button'))b.onclick=()=>save({rpe:+b.dataset.v});
   for(const b of el.querySelectorAll('#legc button'))b.onclick=()=>save({legs:b.dataset.v});
+  $('fbn').onchange=()=>save({note:$('fbn').value.trim()});
 }
 let PLAN=[];
 async function loadPlan(){
