@@ -13,10 +13,13 @@ await p.route('https://app.test/vendor/supabase-js-2.121.0.js',r=>r.fulfill({con
 for(const f of['leaflet-1.9.4.js','leaflet-1.9.4.css'])await p.route('https://app.test/vendor/'+f,r=>r.fulfill({contentType:f.endsWith('js')?'text/javascript':'text/css',body:fs.readFileSync(here('../vendor/'+f))}));
 await p.route('https://app.test/sw.js',r=>r.fulfill({contentType:'text/javascript',body:''}));
 await p.route('https://tile.openstreetmap.org/**',r=>{tiles++;r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==','base64')})});
-await p.addInitScript(`window.__DB=${JSON.stringify({runs,run_samples:[],run_feedback:[{run_id:'r5',rpe:null,legs:'leicht müde',note:'bergauf 6, bergab 3'},{run_id:'r6',rpe:4,legs:null,note:null}],plan_items:[{id:'p1',plan_date:'2027-01-02',title:'Lockerer Lauf 10 km',detail:'HF bis 138',status:'geplant'}]})};`);
+await p.addInitScript(`window.__DB=${JSON.stringify({runs,run_samples:[],milestones:[{sort_date:'2026-11-21',date_text:'21.11.2026',kind:'zeitlauf',title:'5-km-Zeitlauf',result:'23:06',source:'x',done:true},{sort_date:'2027-04-01',date_text:'Ende März 2027',kind:'zeitlauf',title:'Zeitlauf Ziel',result:'unter 22:30',source:'x',done:false}],app_settings:[{key:'zones',value:{e:140,m:152}}],run_feedback:[{run_id:'r0',fazit:'Locker geblieben, Puls im Plan.'},{run_id:'r5',rpe:null,legs:'leicht müde',note:'bergauf 6, bergab 3'},{run_id:'r6',rpe:4,legs:null,note:null}],plan_items:[{id:'p1',plan_date:'2027-01-02',title:'Lockerer Lauf 10 km',detail:'HF bis 138',status:'geplant'}]})};`);
 const ok=(n,c)=>{console.log((c?'OK   ':'FAIL ')+n);if(!c)process.exitCode=1};
 await p.goto('https://app.test/');await p.fill('#em','test@example.invalid');await p.fill('#pw','richtig');await p.click('#go');
 await p.waitForSelector('.tbl .run');
+ok('Meilensteine sichtbar (erledigt + offen)',await p.evaluate(()=>{const e=document.querySelectorAll('#ms .ms');return e.length===2&&document.querySelector('#ms .open,#ms .next').textContent.includes('Termin offen')}));
+ok('Zonen aus Datenbank (140/152)',await p.evaluate(()=>document.getElementById('z1').value==='140'&&document.getElementById('z2').value==='152'));
+ok('Kurzfazit im letzten Lauf',(await p.textContent('#lastrun')).includes('Locker geblieben'));
 ok('Tabelle mit Kopfzeile',await p.$$eval('.tbl .hd',e=>e.length)===1&&(await p.$$eval('.tbl .run',e=>e.length))>=1);
 ok('keine Abzeichen mehr',!(await p.$('#badges')));
 await p.waitForFunction(()=>document.getElementById('planlist').textContent.includes('Lockerer Lauf'));ok('Nächster Lauf aus Tabelle',true);

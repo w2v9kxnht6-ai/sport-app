@@ -63,7 +63,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-al
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips button{width:auto;min-width:52px;min-height:52px;background:var(--pill);color:var(--tx);padding:8px 12px;border-radius:99px;font-weight:600}.chips button.on{background:var(--acc);color:#fff}
 #c_map .lm{height:280px;border-radius:14px;overflow:hidden;z-index:0}.dark-tiles .leaflet-tile{filter:brightness(.8) contrast(1.05)}
 .nav2{display:flex;gap:8px}.nav2 button{width:auto;background:var(--pill);color:var(--tx);padding:6px 12px}
-.pl{padding:8px 0 2px}.pl:first-of-type{border-top:0}.pl b{display:block}.pl span{color:var(--mut);font-size:13px}
+.pl{padding:8px 0 2px}
+.ms{display:flex;gap:12px;padding:8px 0;align-items:flex-start}.ms i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--tx)}.ms.open i{background:transparent;box-shadow:inset 0 0 0 2px var(--mut)}.ms.next i{background:var(--warm)}.ms b{display:block}.ms span{color:var(--mut);font-size:13px}.pl:first-of-type{border-top:0}.pl b{display:block}.pl span{color:var(--mut);font-size:13px}
 textarea{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:70px}
 .pill{display:inline-block;text-transform:none;letter-spacing:0;background:var(--pill);color:var(--mut);border-radius:999px;padding:2px 8px;font-size:11px;margin-left:6px}
 /* Looks: A = dunkel, große Zahlen, Orange; B = hell, Typografie, Linien */
@@ -118,13 +119,14 @@ html[data-look="b"] .leaflet-container{border-radius:0}html[data-look="b"] #c_ma
     <div class="leg"><span><i style="background:var(--ok)"></i>locker</span><span><i style="background:var(--mid)"></i>mittel</span><span><i style="background:var(--hr)"></i>hart</span></div>
     <div id="zones"></div><div class="tag" id="zsum" style="margin-top:6px"></div>
     <div class="zset"><label>Locker bis (bpm)<input id="z1" type="number" inputmode="numeric" min="80" max="200"></label><label>Mittel bis (bpm)<input id="z2" type="number" inputmode="numeric" min="80" max="200"></label></div>
-    <div class="tag">Strava-Zonen: Z2 bis 138, Z3 139–151, ab 152 hart. Gelten bis zum 30-min-Test im Jänner, danach hier anpassen. Zählt nur Zeit in Bewegung. Auf Trails liegt der Puls bei gleichem Gefühl oft höher.</div></div>
+    <div class="tag">Strava-Zonen: Z2 bis 138, Z3 139–151, ab 152 hart. Gelten bis zum 30-min-Test im Jänner, danach hier anpassen. Die Werte liegen in der Datenbank und gelten für App und Projekt. Zählt nur Zeit in Bewegung. Auf Trails liegt der Puls bei gleichem Gefühl oft höher.</div></div>
   <div class="card"><h2>Ziel: 5 km unter 22:30<span class="pill">Schätzung</span></h2>
     <div id="formbar"></div>
     <div id="goalsum"></div><div id="goalchart"></div>
     <div class="leg"><span><i style="background:var(--hr)"></i>hart (HF ≥ Grenze „hart")</span><span><i style="background:var(--mid)"></i>mittel (HF 145 bis hart)</span></div>
     <div class="zset"><label>Zeitlauf am (geschätzt)<input id="gdate" type="date"></label></div>
     <div id="goalnote" class="tag"></div></div>
+  <div class="card" id="mscard"><h2>Weg zu 22:30</h2><div id="ms"></div></div>
   <div class="card"><div class="row"><h2 style="margin:0">Alle Läufe</h2>
     <select id="mon" style="width:auto"></select></div>
     <div class="zset"><input id="q" type="search" placeholder="Suche: Titel, Datum (z. B. 2026-11)"><select id="dist"><option value="">Alle Längen</option><option value="0-8">bis 8 km</option><option value="8-12">8–12 km</option><option value="12-16">12–16 km</option><option value="16-99">ab 16 km</option><option value="trail">Trail (≥ 25 hm/km)</option></select></div>
@@ -133,7 +135,7 @@ html[data-look="b"] .leaflet-container{border-radius:0}html[data-look="b"] #c_ma
 
 <div id="detail" class="hidden">
   <div class="row"><button class="ghost" id="back">← Zurück</button><div class="nav2"><button id="prevb" aria-label="Älterer Lauf">‹ älter</button><button id="nextb" aria-label="Neuerer Lauf">neuer ›</button></div></div><div class="tag" id="dsub" style="text-align:left;margin-top:6px"></div>
-  <h1 id="dt" style="margin-top:10px"></h1>
+  <h1 id="dt" style="margin-top:10px"></h1><div class="m" id="dfz" style="margin-bottom:8px"></div>
   <div class="kpis" id="dk"></div>
   <div class="card" style="margin-top:12px"><h2>Höhe (m)</h2><div id="c_alt"></div></div>
   <div class="card"><h2>Herzfrequenz (bpm)</h2><div id="c_hr"></div></div>
@@ -159,10 +161,10 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.8';
+const APP_VERSION='2026-12-30.9';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
-let ZONES=(()=>{try{const z=JSON.parse(localStorage.getItem('zones'));if(z&&z.e>0&&z.m>z.e)return z}catch(e){}return{e:138,m:151}})();
+let ZONES={e:138,m:151};
 
 function show(which){for(const k of['login','app','detail','recover'])$(k).classList.toggle('hidden',k!==which)}
 const fmtKm=m=>(m/1000).toFixed(2);
@@ -219,7 +221,7 @@ async function start(){
     if(error){toast('Fehler beim Laden: '+error.message);break}
     all=all.concat(data);if(data.length<1000)break;from+=1000;
   }
-  await loadSettings();RUNS=all;LASTLOAD=Date.now();{const {data:f}=await sb.from('run_feedback').select('run_id,rpe,legs,note');FB=Object.fromEntries((f||[]).map(x=>[x.run_id,x]))}
+  await loadSettings();RUNS=all;LASTLOAD=Date.now();{const {data:f}=await sb.from('run_feedback').select('run_id,rpe,legs,note,fazit');FB=Object.fromEntries((f||[]).map(x=>[x.run_id,x]))}
   (async()=>{for(const f of['refresh_run_summaries','refresh_route_sigs']){for(let i=0;i<15;i++){const {data,error}=await sb.rpc(f);if(error||!data)break}}})();
   if(!RUNS.length){show('app');$('kpis').innerHTML='<div class="kpi" style="grid-column:1/-1"><b>Keine Läufe sichtbar</b><span>Falsches Konto oder noch keine Daten.</span></div>';return}
   renderApp();show('app');
@@ -233,11 +235,11 @@ function renderApp(){
   for(const r of RUNS){const d=new Date(dayKey(r.start_time)+'T12:00:00Z');const dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);const k=d.toISOString().slice(0,10);wk[k]=(wk[k]||0)+r.distance_m/1000}
   const last=new Date(dayKey(RUNS[0].start_time)+'T12:00:00Z');last.setUTCDate(last.getUTCDate()-((last.getUTCDay()+6)%7));
   const weeks=[];for(let i=15;i>=0;i--){const d=new Date(last);d.setUTCDate(d.getUTCDate()-7*i);const k=d.toISOString().slice(0,10);weeks.push([k,wk[k]||0])}
-  const L=RUNS[0],lr=$('lastrun');lr.innerHTML=`<h2>Letzter Lauf</h2><div class="t">${ampel(L)}${esc(L.title)}</div><div class="m">${esc(day(L.start_time))} · ${fmtKm(L.distance_m)} km · ${fmtT(L.duration_s)} · ${fmtPace(L.duration_s/(L.distance_m/1000))} /km${L.avg_hr?' · Ø '+Math.round(L.avg_hr)+' bpm':''}</div>${fbLine(L.id)}`;lr.classList.remove('hidden');lr.onclick=()=>openRun(L.id);
+  const L=RUNS[0],lr=$('lastrun');lr.innerHTML=`<h2>Letzter Lauf</h2><div class="t">${ampel(L)}${esc(L.title)}</div><div class="m">${esc(day(L.start_time))} · ${fmtKm(L.distance_m)} km · ${fmtT(L.duration_s)} · ${fmtPace(L.duration_s/(L.distance_m/1000))} /km${L.avg_hr?' · Ø '+Math.round(L.avg_hr)+' bpm':''}</div>${fbLine(L.id)}${(FB[L.id]||{}).fazit?`<div class="m" style="margin-top:6px;color:var(--tx)">${esc(FB[L.id].fazit)}</div>`:''}`;lr.classList.remove('hidden');lr.onclick=()=>openRun(L.id);
   const cur=weeks[weeks.length-1][1],prev=weeks[weeks.length-2][1];
   $('kpis').innerHTML=[[cur.toFixed(1)+' km','Diese Woche ›','w0'],[prev.toFixed(1)+' km','Vorwoche ›','w1'],[RUNS.filter(r=>dayKey(r.start_time).slice(0,4)===dayKey(new Date()).slice(0,4)).length,'Läufe '+dayKey(new Date()).slice(0,4)]].map(([a,b,k])=>`<div class="kpi" ${k?`data-k="${k}"`:''} style="cursor:pointer"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   for(const el of $('kpis').querySelectorAll('.kpi'))el.onclick=()=>{const k=el.dataset.k;if(k==='w0')goWeek(weeks[weeks.length-1][0]);else if(k==='w1')goWeek(weeks[weeks.length-2][0]);else goList(null)};
-  WEEKKEYS=weeks.map(w=>w[0]);renderZones();if(!G)loadGoal();
+  WEEKKEYS=weeks.map(w=>w[0]);loadMs();renderZones();if(!G)loadGoal();
   renderGoals(weeks);renderCurve(weeks);loadPlan();
   const months=[...new Set(RUNS.map(r=>monKey(r.start_time)))];
   $('mon').innerHTML='<option value="">Alle Monate</option>'+months.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');$('mon').value=months[0];$('q').oninput=renderList;$('dist').onchange=renderList;
@@ -245,7 +247,7 @@ function renderApp(){
 }
 let GOALS={lo:45,hi:55,ys:{2026:2000}};
 function yGoal(y){y=String(y||dayKey(new Date()).slice(0,4));if(GOALS.ys[y])return GOALS.ys[y];const k=Object.keys(GOALS.ys).filter(x=>x<=y).sort().pop()||Object.keys(GOALS.ys).sort().pop();return k?GOALS.ys[k]:2000}
-async function loadSettings(){const {data}=await sb.from('app_settings').select('key,value').eq('key','goals');const v=data&&data[0]&&data[0].value;if(v&&v.lo>0&&v.hi>=v.lo&&v.ys)GOALS={lo:v.lo,hi:v.hi,ys:v.ys}}
+async function loadSettings(){const {data}=await sb.from('app_settings').select('key,value');for(const x of data||[]){const v=x.value;if(x.key==='goals'&&v&&v.lo>0&&v.hi>=v.lo&&v.ys)GOALS={lo:v.lo,hi:v.hi,ys:v.ys};if(x.key==='zones'&&v&&v.e>0&&v.m>v.e)ZONES={...v}}}
 function ampel(r){
   if(!r.avg_hr)return '';const km=r.distance_m/1000;let c;
   if(r.elevation_gain/km>=25||r.avg_hr>ZONES.m)c='n';else if(r.avg_hr<=ZONES.e)c='g';else if(r.avg_hr<=ZONES.e+5)c='y';else c='o';
@@ -333,7 +335,7 @@ async function renderZones(){
   const l4=rows.slice(-4).reduce((a,r)=>[a[0]+r[1],a[1]+r[2],a[2]+r[3]],[0,0,0]),t4=l4[0]+l4[1]+l4[2];
   $('zsum').textContent=t4?`Letzte 4 Wochen (Minuten in Bewegung): locker ${Math.round(l4[0]/t4*100)} %, mittel ${Math.round(l4[1]/t4*100)} %, hart ${Math.round(l4[2]/t4*100)} %.`:'Keine Pulsdaten.';
 }
-function saveZones(){const e=parseInt($('z1').value,10),m=parseInt($('z2').value,10);if(!(e>0&&m>e)){$('zsum').textContent='Ungültig: „mittel bis" muss größer sein als „locker bis".';return}ZONES={e,m};try{localStorage.setItem('zones',JSON.stringify(ZONES))}catch(x){}renderZones();renderGoal()}
+function saveZones(){const e=parseInt($('z1').value,10),m=parseInt($('z2').value,10);if(!(e>0&&m>e)){$('zsum').textContent='Ungültig: „mittel bis" muss größer sein als „locker bis".';return}ZONES={...ZONES,e,m};sb.from('app_settings').upsert({key:'zones',value:ZONES,updated_at:new Date().toISOString()},{onConflict:'key'}).then(r=>{if(r&&r.error)toast('Zonen speichern fehlgeschlagen: '+r.error.message)});renderZones();renderGoal()}
 function renderList(){
   const m=$('mon').value,q=$('q').value.trim().toLowerCase(),dv=$('dist').value;
   const ok=r=>{
@@ -359,7 +361,7 @@ function renderKpis(r,sum){
 }
 async function openRun(id){
   const r=RUNS.find(x=>x.id===id);if(!r)return;
-  show('detail');window.scrollTo(0,0);CUR=id;renderFb(r);
+  show('detail');window.scrollTo(0,0);CUR=id;renderFb(r);$('dfz').textContent=(FB[id]||{}).fazit||'';
   $('dt').textContent=r.title;$('dsub').textContent=loc(r.start_time);
   renderKpis(r,null);
   for(const c of['c_alt','c_hr','c_pace','c_map'])$(c).innerHTML='<span class="tag">lädt …</span>';
@@ -392,6 +394,12 @@ async function openRun(id){
   $('dnote').textContent=note;
 }
 function fbLine(id){const f=FB[id];if(!f||(f.rpe==null&&!f.legs&&!f.note))return '';return `<div class="m" style="margin-top:4px">${[f.rpe!=null?'RPE '+f.rpe:'',f.legs?'Beine '+f.legs:'',f.note||''].filter(Boolean).map(esc).join(' · ')}</div>`}
+async function loadMs(){
+  const {data,error}=await sb.from('milestones').select('sort_date,date_text,kind,title,result,source,done').order('sort_date',{ascending:true});
+  if(error||!data||!data.length){$('mscard').classList.add('hidden');return}
+  $('mscard').classList.remove('hidden');const nx=data.findIndex(m=>!m.done);
+  $('ms').innerHTML=data.map((m,i)=>`<div class="ms ${m.done?'':(i===nx?'next':'open')}"><i></i><div><b>${esc(m.date_text)} · ${esc(m.title)}</b><span>${esc(m.result||'')}${m.done?'':' · Termin offen'}</span></div></div>`).join('')+'<div class="tag" style="margin-top:6px">Belegt im Trainingsprojekt (Trainingsplan, Trainingsstand). Offene Termine sind noch nicht festgelegt.</div>';
+}
 let WKF=null;
 function goWeek(k){const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+6);const b=d.toISOString().slice(0,10);goList({a:k,b,l:'Woche ab '+k.slice(8)+'.'+k.slice(5,7)+'.'})}
 function goList(f){WKF=f;$('q').value='';if(f)$('mon').value='';renderList();$('list').scrollIntoView({behavior:'smooth',block:'start'})}
