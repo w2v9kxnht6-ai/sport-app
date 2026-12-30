@@ -229,7 +229,7 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.15';
+const APP_VERSION='2026-12-30.16';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES={e:138,m:151};
@@ -487,7 +487,7 @@ function renderWeek2(){
   $('wk2t').innerHTML=`<span class="hl">${tot.toFixed(1).replace('.',',')}</span> <span class="tag">von ${GOALS.lo}–${GOALS.hi} km</span>`;
   sv(h,'path',{d:'M4 98 H336',stroke:'var(--mut)','stroke-width':2,class:'rough'});
   days.forEach((d,i)=>{const cx=30+i*46,v=km[i],pv=plan[i];
-    if(v>0){const y=98-v*sc;sv(h,'path',{d:`M${cx-22} 98 L${cx} ${y} L${cx+22} 98Z`,fill:'url(#hatch)',stroke:'var(--tx)','stroke-width':2.4,class:'rough'});sv(h,'text',{x:cx,y:y-5,'text-anchor':'middle','font-size':19,fill:'var(--tx)','font-family':'inherit'},v.toFixed(1).replace('.',','))}
+    if(v>0){const y=98-v*sc;sv(h,'path',{d:`M${cx-22} 98 L${cx} ${y} L${cx+22} 98Z`,fill:'url(#hatch)',stroke:'var(--tx)','stroke-width':2.4,class:'rough'});sv(h,'text',{x:cx,y:y-5,'text-anchor':'middle','font-size':19,fill:'var(--tx)','font-family':'inherit'},v.toFixed(2).replace('.',','))}
     else if(pv&&!pv.free&&keys[i]>=td){const y=98-(pv.v||3)*sc;sv(h,'path',{d:`M${cx-22} 98 L${cx} ${y} L${cx+22} 98`,fill:'none',stroke:'var(--warm)','stroke-width':2.4,'stroke-dasharray':'5 4',class:'rough'});sv(h,'text',{x:cx,y:y-5,'text-anchor':'middle','font-size':19,fill:'var(--warm)','font-family':'inherit'},pv.l?'~'+pv.l:'')}
     else sv(h,'path',{d:`M${cx-8} 98 q8 -6 16 0`,fill:'none',stroke:'var(--mut)','stroke-width':1.5,class:'rough'});
     sv(h,'text',{x:cx,y:114,'text-anchor':'middle','font-size':19,fill:keys[i]===td?'var(--warm)':'var(--mut)','font-family':'inherit','font-weight':keys[i]===td?700:400},d)});
