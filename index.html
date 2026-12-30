@@ -221,7 +221,7 @@ const SB_KEY='sb_publishable_6eZTbqsy3DzYTEd5g4Kdyw_GllA3oUY'; // öffentlich by
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='2026-12-30.26';
+const APP_VERSION='2026-12-30.27';
 let RUNS=[],WEEKKEYS=[],LASTLOAD=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 let ZONES={e:138,m:151};
@@ -295,10 +295,11 @@ function renderApp(){
   for(const r of RUNS){const d=new Date(dayKey(r.start_time)+'T12:00:00Z');const dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);const k=d.toISOString().slice(0,10);wk[k]=(wk[k]||0)+r.distance_m/1000}
   const last=new Date(dayKey(new Date())+'T12:00:00Z');last.setUTCDate(last.getUTCDate()-((last.getUTCDay()+6)%7));
   const weeks=[];for(let i=15;i>=0;i--){const d=new Date(last);d.setUTCDate(d.getUTCDate()-7*i);const k=d.toISOString().slice(0,10);weeks.push([k,wk[k]||0])}
-  const L=RUNS[0],lr=$('lastrun');{const q=runKind(L),km=L.distance_m/1000,k=q.k==='trail'?'hm':km>=15?'km':q.k==='locker'?'hf':'pace';
+  const L=RUNS[0],lr=$('lastrun');{const q=runKind(L),km=L.distance_m/1000,k=(LPKID===L.id&&LPK)||(q.k==='trail'?'hm':km>=15?'km':q.k==='locker'?'hf':'pace');
   const H=(key,t)=>k===key?`<span class="hl o">${t}</span>`:t,fb=FB[L.id]||{},tired=(fb.rpe>=7)||fb.legs==='schwer'||fb.legs==='Muskelkater';
   lr.innerHTML=`<div class="lab">Zuletzt · ${esc(new Date(L.start_time).toLocaleDateString('de-AT',{timeZone:'Europe/Vienna',weekday:'short',day:'2-digit',month:'2-digit'}))}</div><div class="lastkm">${H('km',(L.distance_m/1000).toFixed(2).replace('.',','))}<small>km</small><span id="lpip"></span></div><div style="margin-top:6px">${kindTag(L)}${esc(L.title)}</div><div class="m">${fmtT(L.duration_s)} · ${H('pace',fmtPace(L.duration_s/km)+' /km')}${L.elevation_gain!=null?' · '+H('hm','↑ '+Math.round(L.elevation_gain)+' m'):''}${L.avg_hr?' · '+H('hf','Ø '+Math.round(L.avg_hr)+' bpm'):''}</div>${fbLine(L.id)}${fb.fazit?`<div style="margin-top:6px">„${esc(fb.fazit)}“</div>`:''}`}
   lastPip();lr.classList.remove('hidden');lr.onclick=()=>openRun(L.id);
+  if(LPKID!==L.id)loadLastPlan(L);
   const cur=weeks[weeks.length-1][1],prev=weeks[weeks.length-2][1];
   $('kpis').innerHTML=[[cur.toFixed(1).replace('.',',')+' km','Woche ›','w0'],[prev.toFixed(1).replace('.',',')+' km','Vorwoche ›','w1'],[RUNS.filter(r=>dayKey(r.start_time).slice(0,4)===dayKey(new Date()).slice(0,4)).length,'Läufe '+dayKey(new Date()).slice(0,4)]].map(([a,b,k])=>`<div class="kpi" ${k?`data-k="${k}"`:''} style="cursor:pointer"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   for(const el of $('kpis').querySelectorAll('.kpi'))el.onclick=()=>{const k=el.dataset.k;if(k==='w0')goWeek(weeks[weeks.length-1][0]);else if(k==='w1')goWeek(weeks[weeks.length-2][0]);else goList(null)};
@@ -317,6 +318,11 @@ function runKind(r){const km=r.distance_m/1000;
   if(r.avg_hr>ZONES.m)return{k:'hart',w:'hart',c:'o'};
   if(r.avg_hr>ZONES.e)return{k:'flott',w:'etwas flott',c:''};
   return{k:'locker',w:'locker',c:''}}
+let LPK='',LPKID=null;
+async function loadLastPlan(L){LPKID=L.id;const {data}=await sb.from('plan_items').select('title,detail,status').eq('plan_date',dayKey(L.start_time));
+  const t=(data||[]).filter(p=>p.status!=='entfällt'&&!/^\s*frei/i.test(p.title)).map(p=>p.title+' '+(p.detail||'')).join(' ');
+  const k=/schwelle|tempo|intervall|vo2|renntempo|zeitlauf/i.test(t)?'pace':/trail|anninger|höhenmeter|bergauf/i.test(t)?'hm':/\blang|long/i.test(t)?'km':/locker|grundlage|regeneration|ruhig|dauerlauf/i.test(t)?'hf':'';
+  if(k&&RUNS[0]&&RUNS[0].id===L.id){LPK=k;renderApp()}}
 function lastPip(){const el=$('lpip');if(!el||!RUNS.length)return;const L=RUNS[0],fb=FB[L.id]||{},today=dayKey(L.start_time)===dayKey(new Date()),td=dayKey(new Date());
   const km=L.distance_m/1000,yk=yearKm(),yg=yGoal(),gl=G&&G.find(p=>p.id===L.id),best=gl&&G.every(p=>p.id===L.id||p.sec>gl.sec);
   const pl=(typeof PLAN!=='undefined'&&PLAN||[]).find(p=>p.plan_date===td&&/frei|kraft/i.test(p.title||'')&&p.status!=='entfällt');
